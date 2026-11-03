@@ -387,8 +387,7 @@ const TerminalComponent = () => {
         terminal.write('\r\n\x1b[33m[PAUSED]\x1b[0m\r\n');
       } else {
         terminal.options.disableStdin = false;
-        terminal.write('\r\n\x1b[32m[RESUMED]\x1b[0m\r\n');
-        terminal.write(shell.getPrompt());
+        playBoot();
       }
     }
   };
