@@ -9,6 +9,7 @@ import Shell from '../utils/shell';
 import { KEYPAD_EVENT } from '../config/keypad';
 import { PHOSPHOR } from '../config/phosphor';
 import { XTERM_INSET, XTERM_SCROLLBAR } from '../config/screen';
+import { BIOS_LINES } from '../config/bios';
 import { identity } from '../brand/identity.js';
 import { blockScreensaver, watchIdle } from '../state/screensaver';
 import { projectsOpen } from '../state/projectsScreen';
@@ -47,6 +48,10 @@ const TerminalComponent = () => {
   let screenEl: HTMLDivElement | undefined;
   const [terminalReady, setTerminalReady] = createSignal<Terminal | undefined>(undefined);
   const [isPaused, setIsPaused] = createSignal(false);
+  const [booting, setBooting] = createSignal(false);
+  let bootTimers: number[] = [];
+  let bootDone = 0;
+  let releaseScreensaver: (() => void) | undefined;
   const shell = new Shell();
   let currentLine = '';
   let cursorPosition = 0;
@@ -85,6 +90,68 @@ const TerminalComponent = () => {
     terminal?.write('\r\n' + matches.map((match) => match.slice(dirLength)).join('  ') + '\r\n');
     terminal?.write(shell.getPrompt() + currentLine);
     if (restOfLine.length > 0) terminal?.write('\x1b[' + restOfLine.length + 'D');
+  };
+
+  const cancelBoot = () => {
+    bootTimers.forEach((id) => window.clearTimeout(id));
+    bootTimers = [];
+  };
+
+  const finishBoot = () => {
+    setBooting(false);
+    releaseScreensaver?.();
+    releaseScreensaver = undefined;
+  };
+
+  const abortBoot = () => {
+    cancelBoot();
+    if (booting()) finishBoot();
+  };
+
+  // Types the BIOS POST lines, then the banner and prompt, onto the (reset) terminal.
+  const playBoot = () => {
+    const term = terminal;
+    if (!term) return;
+    cancelBoot();
+    releaseScreensaver?.();
+    releaseScreensaver = undefined;
+    term.reset();
+    bootDone = 0;
+    setBooting(true);
+    releaseScreensaver = blockScreensaver();
+    let offset = 0;
+    BIOS_LINES.forEach((line, i) => {
+      bootTimers.push(
+        window.setTimeout(() => {
+          if (!booting()) return; // aborted by a power toggle
+          term.write(line.text + '\r\n');
+          bootDone = i + 1;
+        }, offset),
+      );
+      offset += line.pauseMs;
+    });
+    bootTimers.push(
+      window.setTimeout(() => {
+        if (!booting()) return;
+        term.write(shell.getBanner());
+        term.write(shell.getPrompt());
+        finishBoot();
+      }, offset),
+    );
+  };
+
+  // Any key pressed during the boot: show the rest of the lines at once and land on the prompt.
+  const skipBoot = () => {
+    const term = terminal;
+    if (!term || !booting()) return;
+    cancelBoot();
+    for (let i = bootDone; i < BIOS_LINES.length; i++) {
+      term.write(BIOS_LINES[i].text + '\r\n');
+      bootDone = i + 1;
+    }
+    term.write(shell.getBanner());
+    term.write(shell.getPrompt());
+    finishBoot();
   };
 
   // xterm measures glyphs once, when it opens: start it only after the webfont is ready
@@ -153,21 +220,18 @@ const TerminalComponent = () => {
     // Renderer addon, loaded after open() as in its README
     terminal.loadAddon(new CanvasAddon());
 
-    // Wait a moment for terminal to be fully rendered, then display banner
-    setTimeout(() => {
-      if (!terminal) return;
-      
-      // Display banner
-      terminal.write(shell.getBanner());
-
-      // Show initial prompt
-      terminal.write(shell.getPrompt());
-    }, 100);
+    // Wait a moment for the terminal to settle, then type the BIOS boot, which lands on the banner
+    window.setTimeout(playBoot, 100);
 
     // Input handler: a local line editor in front of the shell
     const registerInputHandler = () => {
       if (!terminal) return;
       terminal.onData((data) => {
+        // A key pressed during the boot skips it; the key itself is swallowed, like a screensaver wake
+        if (booting()) {
+          skipBoot();
+          return;
+        }
         // Ignore input if paused
         if (isPaused()) {
           return;
@@ -318,6 +382,7 @@ const TerminalComponent = () => {
     
     if (terminal) {
       if (paused) {
+        abortBoot();
         terminal.options.disableStdin = true;
         terminal.write('\r\n\x1b[33m[PAUSED]\x1b[0m\r\n');
       } else {
