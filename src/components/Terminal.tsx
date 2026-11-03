@@ -116,6 +116,9 @@ const TerminalComponent = () => {
     releaseScreensaver?.();
     releaseScreensaver = undefined;
     term.reset();
+    // The buffer is wiped, so the line editor's ghost state must go with it
+    currentLine = '';
+    cursorPosition = 0;
     bootDone = 0;
     setBooting(true);
     releaseScreensaver = blockScreensaver();
