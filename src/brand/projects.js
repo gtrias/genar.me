@@ -9,6 +9,14 @@ export const projects = [
     "featured": true
   },
   {
+    "id": "vesta",
+    "name": "Vesta",
+    "kind": "product",
+    "tagline": "Control plane for the local AI models on your own GPU machines, from one CLI and web page.",
+    "url": "https://getvesta.app/",
+    "featured": true
+  },
+  {
     "id": "age-of-slop",
     "name": "Age of Slop",
     "kind": "product",
@@ -46,14 +54,6 @@ export const projects = [
     "kind": "product",
     "tagline": "A stash for UI references, to collect and organise design inspiration.",
     "url": "https://refstash.app",
-    "featured": true
-  },
-  {
-    "id": "vesta",
-    "name": "Vesta",
-    "kind": "product",
-    "tagline": "Control plane for the local AI models on your own GPU machines, from one CLI and web page.",
-    "url": "https://getvesta.app/",
     "featured": true
   },
   {
