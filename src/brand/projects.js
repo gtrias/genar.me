@@ -49,6 +49,14 @@ export const projects = [
     "featured": true
   },
   {
+    "id": "vesta",
+    "name": "Vesta",
+    "kind": "product",
+    "tagline": "Control plane for the local AI models on your own GPU machines, from one CLI and web page.",
+    "url": "https://getvesta.app/",
+    "featured": true
+  },
+  {
     "id": "openenroth-vita",
     "name": "OpenEnroth for PS Vita",
     "kind": "oss",
