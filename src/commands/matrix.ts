@@ -4,7 +4,7 @@ import type { Command } from './types';
 const matrixCommand: Command = {
   metadata: {
     name: 'matrix',
-    description: 'Enter the Matrix (press any key to exit)',
+    description: 'Enter the Matrix (any key exits)',
     usage: 'matrix',
   },
 
