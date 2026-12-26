@@ -1137,3 +1137,20 @@ body {
     display: none;
   }
 }
+
+/* Touch targets: the sockets stay at the mock's size, the hit area grows to 44px where fingers press */
+.crt-power::after,
+.crt-fullscreen::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
