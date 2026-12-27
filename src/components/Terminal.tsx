@@ -346,7 +346,7 @@ const TerminalComponent = () => {
         </div>
         {/* Not every browser lets a page go full screen (iPhone Safari doesn't) */}
         <Show when={document.fullscreenEnabled}>
-          <button type="button" onClick={enterFullscreen} class="crt-fullscreen" title="Full screen">
+          <button type="button" onClick={enterFullscreen} class="crt-fullscreen" title="Full screen" aria-label="Full screen">
             {/* four corner marks, like a viewfinder */}
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
@@ -359,7 +359,8 @@ const TerminalComponent = () => {
           class="crt-power"
           classList={{ 'is-off': isPaused() }}
           aria-pressed={isPaused()}
-          title={isPaused() ? 'Resume terminal' : 'Pause terminal'}
+          aria-label="Terminal power"
+          title="Terminal power"
         />
         <div class="crt-lamp" classList={{ 'is-off': isPaused() }} title={isPaused() ? 'Terminal off' : 'Terminal on'} />
         {/* Inner screen area - fills the space inside the bezel padding */}

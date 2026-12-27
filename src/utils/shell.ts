@@ -218,11 +218,15 @@ class Shell {
   }
 
   getBanner(): string {
-    // Links live on the side panel; the screen only introduces me
+    // Links live on the side panel; the screen only introduces me, then says what to do next
+    const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+    const hint = touch ? 'Tap the screen to type.' : 'Type "help", or press PROJECTS.';
     return `
 ${LOGO.join('\n')}
 
 ${identity.intro.join('\n')}
+
+${hint}
 
 `;
   }

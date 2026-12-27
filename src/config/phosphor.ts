@@ -8,5 +8,5 @@ export const PHOSPHOR = {
   cursor: '#b8ffc9',
   // How the text looks once on the glass, after the shader's bloom: for HTML drawn over the screen
   glass: '#b4f8cc',
-  dim: '#3e8a5c',
+  dim: '#4fa774',
 } as const;
