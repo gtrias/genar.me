@@ -1129,9 +1129,15 @@ body {
     background: #1a1916;
   }
 
+  :root {
+    --page-pad-y: 16px;
+  }
+
+  /* shorter than the desktop share so the whole panel, ARTICLES included, sits above the fold of a
+     ~390x844 phone */
   .console-monitor {
     flex: none;
-    height: min(70vh, 560px);
+    height: min(60vh, 560px);
   }
 
   .crt-bezel {
@@ -1175,11 +1181,11 @@ body {
 
   .panel-buttons {
     margin-top: 0;
-    gap: 8px;
+    gap: 6px;
   }
 
   .panel-button {
-    height: 46px;
+    height: 44px;
     padding: 4px 4px 4px 5px;
     border-radius: 6px;
   }
