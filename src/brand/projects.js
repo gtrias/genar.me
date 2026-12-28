@@ -85,8 +85,15 @@ export const projects = [
     "name": "genar-review",
     "kind": "oss",
     "tagline": "Code review skill for any coding agent that pushes back on needless complexity and AI slop.",
-    "url": "https://github.com/gtrias/genar-review",
-    "repo": "https://github.com/gtrias/genar-review"
+    "url": "https://github.com/gtrias/genar-review"
+  },
+  {
+    "id": "fake-os",
+    "name": "fake-os",
+    "kind": "oss",
+    "tagline": "Archive of fictional operating systems, built from reference screenshots and research dossiers.",
+    "url": "https://fiction-os.genar.me",
+    "repo": "https://github.com/gtrias/fake-os"
   },
   {
     "id": "fika",
