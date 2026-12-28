@@ -568,10 +568,11 @@ body {
   text-shadow: none;
 }
 
-/* Games and apps: a grid of screenshots, as many 10em-wide columns as fit (two on a phone) */
+/* Games and apps: a grid of screenshots, as many 8.5em-wide columns as fit (four on a desktop glass,
+   so a whole shelf shows without scrolling) */
 .crt-projects-shelf {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5em), 1fr));
   gap: 1em 1.2em;
   padding-top: 0.3em;
 }
@@ -579,6 +580,29 @@ body {
 /* Archive: three across, or two on a phone, so its six pictures fill their rows */
 .crt-archive-shelf {
   grid-template-columns: repeat(auto-fill, minmax(max(9em, 100% / 3 - 1.2em), 1fr));
+}
+
+/* what the list holds, as jump links, so the shelves below the fold are seen from the top */
+.crt-projects-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.4em;
+  margin: -0.2em 0 1.1em;
+  padding: 0;
+  color: color-mix(in srgb, var(--phosphor-fg) 72%, var(--phosphor-dim));
+}
+
+.crt-projects .crt-projects-index a {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.crt-projects-index span {
+  color: var(--phosphor-dim);
+}
+
+.crt-projects-group {
+  scroll-margin-top: 0.5em;
 }
 
 /* the whole card is one link; the action sits at the bottom so the buttons of a row line up */
@@ -655,8 +679,38 @@ body {
 }
 
 .crt-projects-tagline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   font-size: max(0.85em, 11px);
   color: color-mix(in srgb, var(--phosphor-fg) 72%, var(--phosphor-dim));
+}
+
+/* Phones: one card per row, the screenshot beside its name, tagline and button, large enough to read */
+@media (max-width: 600px) {
+  .crt-projects-shelf {
+    grid-template-columns: 1fr;
+  }
+
+  .crt-projects .crt-projects-card {
+    display: grid;
+    grid-template-columns: 45% 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 0.8em;
+    row-gap: 0.2em;
+  }
+
+  .crt-projects .crt-projects-shot {
+    grid-row: 1 / 4;
+    margin-bottom: 0;
+    align-self: start;
+  }
+
+  .crt-projects .crt-projects-action {
+    align-self: end;
+    justify-self: start;
+  }
 }
 
 .crt-projects-action {
