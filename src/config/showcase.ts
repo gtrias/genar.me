@@ -12,6 +12,7 @@ export const SHELVES: Record<Shelf, { title: string; action: string }> = {
 export const SHOWCASE: Record<string, { shelf: Shelf; shot: string }> = {
   'age-of-slop': { shelf: 'games', shot: '/showcase/age-of-slop.webp' },
   mythgrow: { shelf: 'games', shot: '/showcase/mythgrow.webp' },
+  'slop-city': { shelf: 'games', shot: '/showcase/slop-city.webp' },
   sunflare: { shelf: 'apps', shot: '/showcase/sunflare.webp' },
   vesta: { shelf: 'apps', shot: '/showcase/vesta.webp' },
   deplayer: { shelf: 'apps', shot: '/showcase/deplayer.webp' },

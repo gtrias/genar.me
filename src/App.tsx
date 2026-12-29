@@ -1,4 +1,5 @@
 import type { Component } from 'solid-js';
+import GameScreen from './components/GameScreen';
 import Terminal from './components/Terminal';
 import ControlPanel from './components/ControlPanel';
 import HomeSwitch from './components/HomeSwitch';
@@ -19,6 +20,8 @@ const App: Component = () => (
         <ControlPanel />
       </div>
     </div>
+    {/* A game playing: the view zooms into the glass, then the game fills the window */}
+    <GameScreen />
   </main>
 );
 

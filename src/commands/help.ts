@@ -47,6 +47,7 @@ Usage: ${command.metadata.usage}
 Available commands:
 ${commands.map((cmd) => `  ${cmd.metadata.name.padEnd(12)} - ${cmd.metadata.description}`).join('\n')}
 
+Games: "ls /usr/games", then type a name to play.
 Use arrow keys to navigate command history, Tab to complete.
 `;
 

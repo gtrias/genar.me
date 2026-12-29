@@ -14,6 +14,7 @@ import { BIOS_LINES } from '../config/bios';
 import { identity } from '../brand/identity.js';
 import { blockScreensaver, watchIdle } from '../state/screensaver';
 import { glassScreen } from '../state/glassScreen';
+import { skipLaunch } from '../state/launch';
 
 const MONO_FONT = '"JetBrains Mono"';
 // JetBrains Mono advance width, in em
@@ -236,6 +237,8 @@ const TerminalComponent = () => {
           skipBoot();
           return;
         }
+        // So does a key pressed while a game launches
+        if (skipLaunch()) return;
         // Ignore input if paused
         if (isPaused()) {
           return;

@@ -4,6 +4,8 @@ import { defineConfig, type Plugin } from 'vite';
 import solidPlugin from 'vite-plugin-solid';
 import devtools from 'solid-devtools/vite';
 import { identity } from './src/brand/identity.js';
+import { projects } from './src/brand/projects.js';
+import { SHOWCASE } from './src/config/showcase';
 import { classicBody, classicHead, type PostSummary } from './src/classic/render';
 
 // Fills %brand.*% placeholders in index.html so metadata never drifts from genar-brand.
@@ -57,8 +59,57 @@ function classicHtml(): Plugin {
   };
 }
 
+/**
+ * Whether a page lets genar.me show it in a frame, from the headers it answers with: CSP frame-ancestors
+ * decides when present (browsers then ignore X-Frame-Options), else any X-Frame-Options refuses.
+ */
+const frameableBy = (headers: Headers, site: string) => {
+  const csp = headers.get('content-security-policy') ?? '';
+  const directive = csp
+    .split(/[;,]/)
+    .map((part) => part.trim().split(/\s+/))
+    .find(([name]) => name.toLowerCase() === 'frame-ancestors');
+  if (!directive) return !headers.has('x-frame-options');
+  const { host, protocol } = new URL(site);
+  return directive.slice(1).some((source) => {
+    if (source === '*') return true;
+    const match = source.match(/^(?:(https?):\/\/)?(\*\.)?([^/:]+)/i);
+    if (!match) return false;
+    const [, scheme, wildcard, sourceHost] = match;
+    if (scheme && `${scheme}:` !== protocol) return false;
+    return wildcard ? host.endsWith(`.${sourceHost}`) : host === sourceHost.toLowerCase();
+  });
+};
+
+const GAME_FRAMES = 'virtual:game-frames';
+
+// Which games may play inside the glass, asked of their sites when the site is built: a game whose site
+// starts allowing genar.me to frame it plays inside the glass from the next build on, with no change
+// here. A site that can't be reached counts as refusing, so the game still opens, in a new tab.
+function gameFrames(): Plugin {
+  const games = projects.filter((p) => SHOWCASE[p.id]?.shelf === 'games');
+  const probe = async (url: string) => {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      return frameableBy(response.headers, identity.site);
+    } catch (error) {
+      console.warn(`game-frames: ${url} unreachable, it will open in a new tab (${error})`);
+      return false;
+    }
+  };
+  return {
+    name: 'game-frames',
+    resolveId: (id) => (id === GAME_FRAMES ? `\0${GAME_FRAMES}` : undefined),
+    async load(id) {
+      if (id !== `\0${GAME_FRAMES}`) return;
+      const entries = await Promise.all(games.map(async (game) => [game.id, await probe(game.url)] as const));
+      return `export default ${JSON.stringify(Object.fromEntries(entries))};`;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [devtools(), solidPlugin(), tailwindcss(), brandHtml(), classicHtml()],
+  plugins: [devtools(), solidPlugin(), tailwindcss(), brandHtml(), classicHtml(), gameFrames()],
   server: {
     port: 3000,
   },
