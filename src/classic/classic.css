@@ -1,0 +1,812 @@
+@import '../styles/palette.css';
+@import '../styles/switch.css';
+
+/* The classic page (/classic): the console's colours and type as a plain, conventional page. One
+   phosphor accent, thin glass-green rules, scanlines on the hero only; the Dark/Light and
+   Classic/Terminal switches are its only objects. Dark is the phosphor on the console's page; light is
+   warm paper with dark phosphor ink, the same type and rules, not an inversion. The phosphor colours
+   are written into the page from src/config/phosphor.ts (render.ts). */
+
+:root {
+  color-scheme: dark;
+  --mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  --grime: url('/textures/grime.svg');
+  --rule: color-mix(in srgb, var(--phosphor-dim) 38%, transparent);
+  --rule-strong: color-mix(in srgb, var(--phosphor-dim) 70%, transparent);
+  --body-2: color-mix(in srgb, var(--phosphor-fg) 74%, var(--page));
+  --hover: color-mix(in srgb, var(--phosphor-dim) 9%, transparent);
+  --scanline: rgba(0, 0, 0, 0.14);
+  --hero-glow: color-mix(in srgb, var(--phosphor-dim) 14%, transparent);
+  --text-glow: color-mix(in srgb, var(--phosphor-glass) 18%, transparent);
+  --gut: clamp(1.25rem, 5vw, 4rem);
+  --maxw: 1180px;
+  /* the docked switches: 44px plus their gap to the viewport, kept clear under the last section */
+  --dock-gap: clamp(0.875rem, 3vw, 1.75rem);
+  --dock-safe: calc(44px + var(--dock-gap) * 2);
+}
+
+/* Light: warm paper and dark phosphor ink. Accents stay green, amber darkens to hold its contrast. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --page: #f1ead9;
+  --phosphor-bg: #e2e9d6;
+  --phosphor-fg: #10281a;
+  --phosphor-dim: #2c6c47;
+  --phosphor-glass: #0c5a31;
+  --phosphor-cursor: #0c5a31;
+  --amber: #a85a00;
+  --rule: color-mix(in srgb, var(--phosphor-dim) 30%, transparent);
+  --rule-strong: color-mix(in srgb, var(--phosphor-dim) 62%, transparent);
+  --body-2: color-mix(in srgb, var(--phosphor-fg) 78%, var(--page));
+  --scanline: rgba(16, 40, 26, 0.035);
+  --hero-glow: rgba(90, 170, 120, 0.22);
+  --text-glow: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--phosphor-fg);
+  font: 300 1rem / 1.6 var(--mono);
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gut);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--housing);
+  color: var(--ink);
+  font-family: var(--label);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.skip:focus {
+  left: var(--gut);
+  top: 0.5rem;
+}
+
+/* ---------- header ---------- */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  min-height: 76px;
+  padding-block: 0.875rem;
+}
+
+.ident {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.ident img {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  image-rendering: pixelated;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--phosphor-bg);
+}
+
+.ident b {
+  display: block;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ident b + span {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--phosphor-dim);
+}
+
+.tools,
+.dock {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* The same switches in the bottom-right corner once the header's have scrolled away */
+.dock {
+  position: fixed;
+  right: var(--dock-gap);
+  bottom: var(--dock-gap);
+  z-index: 60;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.22s ease-out,
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1),
+    visibility 0.22s;
+}
+
+.dock.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.dock .switch {
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.55),
+    inset 2px 0 0 rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 color-mix(in srgb, var(--metal-hi) 70%, transparent),
+    0 6px 18px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme='light'] .dock .switch {
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.55),
+    inset 2px 0 0 rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 color-mix(in srgb, var(--metal-hi) 70%, transparent),
+    0 6px 16px rgba(60, 45, 20, 0.35);
+}
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+  background:
+    linear-gradient(transparent 50%, var(--scanline) 50%) 0 0 / 100% 3px,
+    var(--page);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 10% 0%, var(--hero-glow), transparent 62%);
+}
+
+.hero .wrap {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2.5rem, 7vw, 5rem);
+}
+
+h1 {
+  margin: 0;
+}
+
+.thesis {
+  display: block;
+  margin: 0 0 0.35em;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: clamp(2.9rem, 11.2vw, 8.25rem);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--phosphor-fg);
+  text-shadow: 0 0 0.5em var(--text-glow);
+}
+
+.thesis .dot {
+  color: var(--phosphor-dim);
+}
+
+.h1sub {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: clamp(1rem, 2.4vw, 1.375rem);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--phosphor-glass);
+}
+
+.lede {
+  max-width: 62ch;
+  margin: 1.5rem 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--body-2);
+}
+
+.prompt {
+  margin: 2rem 0 0;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--phosphor-glass);
+}
+
+.caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 0.15em;
+  vertical-align: -0.18em;
+  background: var(--phosphor-cursor);
+  animation: blink 1.06s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- sections ---------- */
+section {
+  border-bottom: 1px solid var(--rule);
+}
+
+section > .wrap {
+  padding-block: clamp(2.75rem, 6vw, 4.75rem);
+}
+
+.sechead {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sechead h2 {
+  margin: 0;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.count {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--phosphor-dim);
+}
+
+/* what I do */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pillars li {
+  border-top: 1px solid var(--rule-strong);
+  padding-top: 1rem;
+}
+
+.pillars .num {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+  color: var(--phosphor-dim);
+}
+
+.pillars h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* selected work: a sideways rail of screenshot cards */
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(300px, 34%);
+  gap: clamp(1rem, 2.2vw, 1.75rem);
+  margin: 0 calc(var(--gut) * -1);
+  padding: 0 var(--gut) 1.25rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gut);
+  scrollbar-color: var(--phosphor-dim) transparent;
+  scrollbar-width: thin;
+}
+
+.rail li {
+  scroll-snap-align: start;
+}
+
+.card {
+  display: block;
+  text-decoration: none;
+}
+
+/* Screenshots tinted phosphor, as on the PROJECTS screen; their own colours on hover or focus */
+.shot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--phosphor-dim);
+  border-radius: 2px;
+  background: var(--phosphor-bg);
+  box-shadow: 0 0 0.6em rgba(60, 255, 130, 0.12);
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.75) contrast(1.15);
+  transition: filter 0.25s;
+}
+
+.shot::before,
+.shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.shot::before {
+  z-index: 1;
+  background: rgb(50, 200, 105);
+  mix-blend-mode: multiply;
+}
+
+.shot::after {
+  z-index: 2;
+  background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.28) 50%) 0 0 / 100% 3px;
+  opacity: 0.8;
+}
+
+.card:hover .shot img,
+.card:focus-visible .shot img {
+  filter: none;
+}
+
+.card:hover .shot::before,
+.card:focus-visible .shot::before {
+  opacity: 0;
+}
+
+.card:hover .shot::after,
+.card:focus-visible .shot::after {
+  opacity: 0.35;
+}
+
+/* A product without a screenshot gets its name on the glass */
+.shot-empty {
+  display: grid;
+  place-items: center;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--phosphor-dim);
+}
+
+.shot-empty::before {
+  display: none;
+}
+
+/* Light: a green-tinted print on paper */
+:root[data-theme='light'] .shot {
+  background: #e9efdc;
+  box-shadow:
+    0 1px 0 rgba(16, 40, 26, 0.08),
+    0 6px 16px -8px rgba(16, 40, 26, 0.35);
+}
+
+:root[data-theme='light'] .shot img {
+  filter: grayscale(1) brightness(1.08) contrast(1.02);
+}
+
+:root[data-theme='light'] .shot::before {
+  background: rgb(176, 222, 192);
+}
+
+:root[data-theme='light'] .shot::after {
+  background: linear-gradient(transparent 50%, rgba(16, 40, 26, 0.1) 50%) 0 0 / 100% 3px;
+  opacity: 0.7;
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 0.95rem;
+}
+
+.card h3 {
+  margin: 0;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kind {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--phosphor-dim);
+}
+
+.act {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--phosphor-dim);
+}
+
+.card p {
+  max-width: 46ch;
+  margin: 0.45rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--body-2);
+}
+
+.card:hover h3,
+.card:focus-visible h3 {
+  color: var(--phosphor-glass);
+}
+
+.card:hover .act,
+.card:focus-visible .act {
+  color: var(--amber);
+}
+
+.railhint {
+  margin: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--phosphor-dim);
+}
+
+/* writing: the newest posts of the blog */
+.posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.posts li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.posts a {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  align-items: baseline;
+  gap: 0.35rem 1.5rem;
+  padding: 1.35rem 0.25rem;
+  text-decoration: none;
+  transition: background 0.18s ease-out;
+}
+
+.posts a:hover,
+.posts a:focus-visible {
+  background: var(--hover);
+}
+
+.posts time {
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  color: var(--phosphor-dim);
+}
+
+.posts h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(1.0625rem, 2vw, 1.3125rem);
+  line-height: 1.45;
+}
+
+.posts a:hover h3,
+.posts a:focus-visible h3 {
+  color: var(--phosphor-glass);
+}
+
+.posts .summary {
+  grid-column: 2;
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--body-2);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  letter-spacing: 0.02em;
+  color: var(--phosphor-glass);
+  text-decoration: none;
+  box-shadow: inset 0 -1px 0 var(--rule-strong);
+  transition:
+    color 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+}
+
+.more:hover,
+.more:focus-visible {
+  color: var(--amber);
+  box-shadow: inset 0 -1px 0 var(--amber);
+}
+
+/* open source */
+.oss {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 clamp(1.5rem, 4vw, 3.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oss li {
+  border-top: 1px solid var(--rule);
+}
+
+.oss a {
+  display: block;
+  padding: 1.1rem 0.25rem;
+  text-decoration: none;
+}
+
+.oss a:hover,
+.oss a:focus-visible {
+  background: var(--hover);
+}
+
+.oss h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.oss a:hover h3,
+.oss a:focus-visible h3 {
+  color: var(--phosphor-glass);
+}
+
+.oss p {
+  max-width: 48ch;
+  margin: 0.3rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--body-2);
+}
+
+/* contact */
+.contact .wrap {
+  padding-block: clamp(3rem, 7vw, 5.5rem) max(clamp(2rem, 4vw, 3rem), var(--dock-safe));
+}
+
+.contact h2 {
+  margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: clamp(2rem, 6.5vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.contact h2 small {
+  display: block;
+  max-width: 52ch;
+  margin-top: 0.9rem;
+  font-family: var(--mono);
+  font-weight: 300;
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--body-2);
+}
+
+.channels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.channels li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.channels a {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 1.15rem 0.25rem;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 4.4vw, 2.75rem);
+  line-height: 1.2;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    color 0.18s ease-out,
+    padding-left 0.18s ease-out;
+}
+
+.channels a:hover,
+.channels a:focus-visible {
+  color: var(--amber);
+  padding-left: 0.75rem;
+}
+
+.at {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-weight: 300;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--phosphor-dim);
+}
+
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  color: var(--phosphor-dim);
+}
+
+/* ---------- narrower screens ---------- */
+@media (max-width: 900px) {
+  .pillars {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .oss {
+    grid-template-columns: 1fr;
+  }
+
+  .posts a {
+    grid-template-columns: 1fr;
+  }
+
+  .posts .summary {
+    grid-column: auto;
+  }
+}
+
+/* Phones: the switches drop under the name, both with their words; the rail becomes a list */
+@media (max-width: 620px) {
+  .ident b + span {
+    display: none;
+  }
+
+  .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .switch-cell {
+    padding-inline: 0.55rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.07em;
+  }
+
+  .rail {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    margin-inline: 0;
+    padding: 0;
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+
+  .railhint {
+    display: none;
+  }
+
+  .dock {
+    left: var(--dock-gap);
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+
+  .dock,
+  .shot img,
+  .shot::before,
+  .shot::after,
+  .more,
+  .posts a,
+  .channels a {
+    transition: none;
+  }
+}

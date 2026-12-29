@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // The theme is set before the first paint: the visitor's choice of the Dark/Light switch
+      // (key: src/classic/main.ts), else the system's.
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('genar-theme'); } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <meta name="color-scheme" content="dark light" />
+    <!-- %brand.*% placeholders and the classic page's content are filled by vite.config.ts -->
+    <title>%brand.name%, %brand.thesis%</title>
+    <meta name="description" content="%brand.bio%" />
+    <link rel="canonical" href="%brand.site%/classic" />
+    <link rel="icon" type="image/png" href="/genar-avatar.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="%brand.site%/classic" />
+    <meta property="og:title" content="%brand.name%, %brand.thesis%" />
+    <meta property="og:description" content="%brand.bio%" />
+    <meta property="og:image" content="%brand.site%/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--classic:head-->
+    <script src="/src/classic/main.ts" type="module"></script>
+  </head>
+  <body>
+    <!--classic:body-->
+  </body>
+</html>
