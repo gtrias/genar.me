@@ -1,0 +1,26 @@
+---
+// A terminal session in a post, drawn as phosphor on glass like the console at /: lines starting with
+// "$ " are commands (the "$" is drawn, not selected, so a copy is runnable), the rest is their output.
+//   import Shell from '../../components/Shell.astro';
+//   <Shell title="build">{`$ npm run build
+//   built in 1.2s`}</Shell>
+// Pass the session as one template literal, so MDX keeps its line breaks and spacing.
+interface Props {
+  /** Shown on the glass's top edge, like a window title */
+  title?: string;
+}
+
+const { title } = Astro.props;
+// Slot text arrives escaped as HTML, so it can go back in as markup
+const html = (await Astro.slots.render('default')).replace(/^\n+|\s+$/g, '');
+const lines = html.split('\n').map((line) =>
+  line.startsWith('$ ') ? { command: true, text: line.slice(2) } : { command: false, text: line },
+);
+---
+
+<figure class="shell" aria-label={title ? `Terminal: ${title}` : 'Terminal'}>
+  {title && <figcaption class="label">{title}</figcaption>}
+  <pre><code>{lines.map((line) => line.command
+    ? <span class="cmd"><span class="ps1" aria-hidden="true">$ </span><Fragment set:html={line.text} /></span>
+    : <span class="out"><Fragment set:html={line.text} /></span>)}</code></pre>
+</figure>

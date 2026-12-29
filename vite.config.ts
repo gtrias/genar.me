@@ -45,9 +45,25 @@ function blogPosts(): PostSummary[] {
         title: data.title,
         summary: data.description ?? data.excerpt,
         date: new Date(data.date),
+        project: data.project,
       };
     })
     .sort((a, b) => b.date.getTime() - a.date.getTime());
+}
+
+// The newest post for the terminal's now log (src/config/now.ts), as `virtual:latest-post`
+function latestPostModule(): Plugin {
+  const id = 'virtual:latest-post';
+  return {
+    name: 'latest-post',
+    resolveId: (source) => (source === id ? `\0${id}` : undefined),
+    load(resolved) {
+      if (resolved !== `\0${id}`) return;
+      const [post] = blogPosts();
+      const latestPost = post && { slug: post.slug, title: post.title, date: post.date.toISOString().slice(0, 10) };
+      return `export const latestPost = ${JSON.stringify(latestPost)};`;
+    },
+  };
 }
 
 // Writes the classic page's content (src/classic/render.ts) into classic.html
@@ -109,7 +125,7 @@ function gameFrames(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [devtools(), solidPlugin(), tailwindcss(), brandHtml(), classicHtml(), gameFrames()],
+  plugins: [devtools(), solidPlugin(), tailwindcss(), brandHtml(), classicHtml(), gameFrames(), latestPostModule()],
   server: {
     port: 3000,
   },

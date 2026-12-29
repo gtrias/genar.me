@@ -6,6 +6,7 @@ import { workFiles } from '../config/workFiles';
 import { GAMES, type Game } from '../config/games';
 import { launchGame } from './launchGame';
 import { LOGO } from '../config/logo';
+import { NOW, nowLine } from './nowLog';
 import { CommandRegistry } from './CommandRegistry';
 import type { CommandResult, CommandContext } from '../commands/types';
 import type { Terminal } from '@xterm/xterm';
@@ -81,6 +82,10 @@ class Shell {
         type: 'directory',
         children: new Map(),
       });
+      // /var/log/now: what I am working on, for cat and tail -f
+      const log: FileSystemNode = { name: 'log', type: 'directory', children: new Map() };
+      log.children?.set('now', { name: 'now', type: 'file', content: NOW.map((entry) => nowLine(entry, false)).join('\n') });
+      root.children.set('var', { name: 'var', type: 'directory', children: new Map([['log', log]]) });
       // The games run by name, like those of a Linux system in /usr/games: each a small launcher script
       const games: FileSystemNode = { name: 'games', type: 'directory', children: new Map() };
       for (const game of GAMES) {
@@ -272,7 +277,7 @@ class Shell {
   getBanner(): string {
     // Links live on the side panel; the screen only introduces me, then says what to do next
     const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
-    const hint = touch ? 'Tap the screen to type.' : 'Type "help", or press PROJECTS.';
+    const hint = touch ? 'Tap the screen to type.' : 'Type "help" or "now", or press PROJECTS.';
     return `
 ${LOGO.join('\n')}
 

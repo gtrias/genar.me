@@ -16,3 +16,9 @@ declare module 'virtual:game-frames' {
   const frames: Record<string, boolean>;
   export default frames;
 }
+
+// The blog's newest post, read from its frontmatter at build time (vite.config.ts)
+declare module 'virtual:latest-post' {
+  // LatestPost in src/config/now.ts; an ambient module can't import it by relative path
+  export const latestPost: { slug: string; title: string; date: string } | undefined;
+}

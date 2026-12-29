@@ -27,3 +27,11 @@ _Avoid_: Clone, replica
 **Easter egg trigger**:
 The undocumented `screensaver` command that starts a Screensaver on demand, bypassing Idle.
 _Avoid_: Debug command
+
+**Now log**:
+Dated lines saying what Genar is doing now: the lines of genar-brand's `now.yaml` plus the newest blog post. The terminal prints it (`now`, `tail -f /var/log/now`) and /classic shows it as its Now section.
+_Avoid_: Status, activity feed
+
+**Last write**:
+The newest line of the Now log, shown in the BIOS and on the strip of the console's front panel.
+_Avoid_: Last build, last update

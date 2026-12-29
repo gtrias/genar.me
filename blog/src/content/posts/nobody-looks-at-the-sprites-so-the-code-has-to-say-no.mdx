@@ -4,15 +4,14 @@ excerpt: "How my game decides on its own that a walk cycle drawn by an image mod
 date: 2026-12-28T11:53:34Z
 fika: "https://genar.fika.bar/nobody-looks-at-the-sprites-so-the-code-has-to-say-no-01MAY79FZYZ5MCM0PT4PR8582Z"
 cover: "/blog/images/nobody-looks-at-the-sprites-so-the-code-has-to-say-no/1.png"
+project: "mythgrow"
 ---
 
 *How my game decides on its own that a walk cycle drawn by an image model is not good enough, what that costs, and what the checks miss.*
 
 Every creature in [Mythgrow](https://mythgrow.site), my game, hatches from an egg and needs a walk cycle: four directions, four frames each. I wanted it drawn from the creature's own art, by an image model, at the moment of hatching. But players hatch whenever they play and I am not there. So the code has to decide whether a drawing is good enough, and it has to decide before it pays for a second one.
 
-My first way of cutting those drawings was wrong. I had asked the model for a 4x4 grid, so I cut the image into quarters. In the pilot, one of the walk sheets from gpt-image-2 had its fourth row sitting across the line between the third and fourth quarters, so part of every creature in that row landed in the cell above. The drawing was fine, but my slicing broke it.
-
-"Pilot" here means a run on 2026-11-05: 8 creatures, 41 calls. The code has changed since. Where I have numbers from the live game I say so, but that log mixes players' creatures with my own tests, and I have not separated them.
+My first way of cutting those drawings was wrong. I had asked the model for a 4x4 grid, so I cut the image into quarters. In the pilot[^pilot], one of the walk sheets from gpt-image-2 had its fourth row sitting across the line between the third and fourth quarters, so part of every creature in that row landed in the cell above. The drawing was fine, but my slicing broke it.
 
 ## What goes in, what comes out
 
@@ -121,3 +120,5 @@ The pixel size comes from [Retro Diffusion's Pixel Art Fixer](https://github.com
 I am not the first to put checks on generated sprites. [Agent Sprite Forge](https://github.com/0x0funky/agent-sprite-forge) (MIT) is a set of agent skills that snaps pictures to their own pixel grid, keys backgrounds, builds whole sets from one approved still, and reports numeric QA together with a list of what that QA does not prove. It is made to be run by a developer with an agent and an approval step. Mine runs alone, at hatch time, on one creature. I have not compared the two.
 
 If you also run an image model with nobody reviewing, I would like to hear which checks you ended up with. I hope this saves you a few retries!
+
+[^pilot]: "Pilot" here means a run on 2026-11-05: 8 creatures, 41 calls. The code has changed since. Where I have numbers from the live game I say so, but that log mixes players' creatures with my own tests, and I have not separated them.
