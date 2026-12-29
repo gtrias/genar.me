@@ -88,10 +88,10 @@ export const projects = [
     "url": "https://github.com/gtrias/genar-review"
   },
   {
-    "id": "fake-os",
-    "name": "fake-os",
-    "kind": "oss",
-    "tagline": "Archive of fictional operating systems, built from reference screenshots and research dossiers.",
+    "id": "fiction-os",
+    "name": "fiction-os",
+    "kind": "product",
+    "tagline": "Computers from films, series and games, rebuilt so you can use them.",
     "url": "https://fiction-os.genar.me",
     "repo": "https://github.com/gtrias/fake-os"
   },
