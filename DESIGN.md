@@ -51,6 +51,8 @@ Phosphor values live in `src/config/phosphor.ts` (shared by xterm, the screen ba
 - **Housing** cream trio and **metal** brown trio: lit from above-left, so the top slope of a recess is in shadow and the bottom one bright.
 - **Amber** `#ffb23e`: focus outline everywhere. **Lamp green** and **power red**: status lamps only.
 
+- **Classic page, light theme** (`src/classic/classic.css`): page `#f1ead9` (warm paper), ink `#10281a`, accents `#2c6c47` (dim) and `#0c5a31` (glass), amber darkened to `#a85a00` for focus. Screenshots are a mint-tinted grey print, their own colours on hover or focus. Dark uses the console's page and phosphor values.
+
 Rules: no `#000` or `#fff`; every neutral is warm-tinted. Text on the glass uses the post-bloom colour (`glass`) for HTML drawn over the screen.
 
 ## 3. Typography
@@ -76,6 +78,8 @@ The console keeps the mock's 3:2 frame at every desktop size, so sizes are conta
 - Screensavers are an easter egg drawn into the CRT texture so the shader still applies.
 
 ## 7. Components
+
+- **Classic page** (`/classic`): typographic, chrome almost absent; the thesis set huge in condensed caps, then what I do, selected work (screenshot rail, Sunflare then Vesta, a list on phones), writing (the blog's newest three posts), open source and contact. Its only objects are the two slide switches (Dark/Light, Classic/Terminal): metal slot, cream knob, amber lamp on the chosen side; they follow you down the page to the bottom-right corner (the whole bottom edge on phones).
 
 - **Panel keys** (PROJECTS, ARCHIVE, GitHub, GitLab, LinkedIn, Articles), keypad, avatar: in `ControlPanel.tsx`.
 - **Projects screen:** shelves Apps ("Try") and Games ("Play") of screenshot cards, tinted phosphor green, true colour on hover or focus. Screenshots 640x400 webp from the live products.
