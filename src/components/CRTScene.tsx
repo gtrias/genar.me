@@ -94,7 +94,6 @@ const CRTScene = (props: CRTSceneProps) => {
           texture = createTerminalTexture(props.terminal);
           if (material && texture) {
             material.uniforms.uTexture.value = texture;
-            console.log('Terminal texture created successfully', texture);
           }
         } catch (error) {
           console.error('Failed to create terminal texture:', error);
@@ -186,8 +185,6 @@ const CRTScene = (props: CRTSceneProps) => {
             if (oldTexture?.isCanvasTexture && oldTexture !== texture) {
                // Already disposed above if it was the same reference, but good to be safe
             }
-            
-            console.log('Terminal texture recreated on resize', texture);
           }
         }, 100); // Wait for terminal layout to stabilize
       };

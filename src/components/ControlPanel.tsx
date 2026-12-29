@@ -1,13 +1,29 @@
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { identity } from '../brand/identity.js';
+import { archive } from '../config/archive';
 import { socialLinks, writingLink } from '../config/links';
 import { KEYPAD_EVENT } from '../config/keypad';
-import { projectsOpen, toggleProjects } from '../state/projectsScreen';
+import { glassScreen, toggleGlassScreen, type GlassScreen } from '../state/glassScreen';
 
-// The approved design's four link keys, plus PROJECTS on top, which shows the project list on the
-// screen; the X/Twitter link stays out of the panel.
+// The approved design's four link keys, under PROJECTS and ARCHIVE, which show their list on the screen;
+// the X/Twitter link stays out of the panel.
 const buttons = [...socialLinks.filter((l) => l.id !== 'twitter'), ...(writingLink ? [writingLink] : [])];
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+// A key that shows its screen on the glass, lit while it is there
+const ScreenKey = (props: { screen: GlassScreen; label: string }) => (
+  <button
+    type="button"
+    class="panel-button"
+    aria-expanded={glassScreen() === props.screen}
+    onClick={() => toggleGlassScreen(props.screen)}
+  >
+    <span class="panel-lamp" aria-hidden="true" />
+    <span class="panel-key">
+      <span class="panel-label">{props.label}</span>
+    </span>
+  </button>
+);
 
 // Side panel bolted to the monitor: ID window with the avatar, one lit key per link, speaker grille and
 // a keypad that types into the terminal.
@@ -20,17 +36,10 @@ const ControlPanel = () => (
     </div>
 
     <nav class="panel-buttons">
-      <button
-        type="button"
-        class="panel-button"
-        aria-expanded={projectsOpen()}
-        onClick={toggleProjects}
-      >
-        <span class="panel-lamp" aria-hidden="true" />
-        <span class="panel-key">
-          <span class="panel-label">Projects</span>
-        </span>
-      </button>
+      <ScreenKey screen="projects" label="Projects" />
+      <Show when={archive}>
+        <ScreenKey screen="archive" label="Archive" />
+      </Show>
       <For each={buttons}>
         {(link) => (
           <a href={link.url} target="_blank" rel="noopener noreferrer" class="panel-button">

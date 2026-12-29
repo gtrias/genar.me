@@ -2,6 +2,7 @@ import { onMount, onCleanup, createSignal, createEffect, For, Show } from 'solid
 import { Terminal } from '@xterm/xterm';
 import { CanvasAddon } from '@xterm/addon-canvas';
 import { WebLinksAddon } from '@xterm/addon-web-links';
+import ArchiveScreen from './ArchiveScreen';
 import CRTFrame from './CRTFrame';
 import CRTScene from './CRTScene';
 import ProjectsScreen from './ProjectsScreen';
@@ -12,7 +13,7 @@ import { XTERM_INSET, XTERM_SCROLLBAR } from '../config/screen';
 import { BIOS_LINES } from '../config/bios';
 import { identity } from '../brand/identity.js';
 import { blockScreensaver, watchIdle } from '../state/screensaver';
-import { projectsOpen } from '../state/projectsScreen';
+import { glassScreen } from '../state/glassScreen';
 
 const MONO_FONT = '"JetBrains Mono"';
 // JetBrains Mono advance width, in em
@@ -399,7 +400,7 @@ const TerminalComponent = () => {
   // control brings the console back. Focus follows onto the glass, since the key is left outside it.
   const enterFullscreen = async () => {
     await screenEl?.requestFullscreen();
-    if (projectsOpen()) document.getElementById('projects-title')?.focus();
+    if (glassScreen()) document.getElementById('glass-screen-title')?.focus();
     else terminal?.focus();
   };
 
@@ -468,8 +469,9 @@ const TerminalComponent = () => {
                 />
               ) : null;
             })()}
-            {/* Project list for visitors who don't use the shell, opened from the panel */}
+            {/* Lists for visitors who don't use the shell, opened from the panel */}
             <ProjectsScreen />
+            <ArchiveScreen />
           </div>
           {/* Curved screen effect overlay - creates convex CRT glass appearance */}
           <div class="crt-curve" />

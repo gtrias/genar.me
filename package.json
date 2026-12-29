@@ -8,6 +8,7 @@
     "dev": "vite",
     "dev:vite": "vite",
     "build": "vite build",
+    "archive": "node scripts/archive.mjs",
     "deploy": "npm run build && npx wrangler pages deploy dist --project-name genar-me",
     "serve": "vite preview"
   },

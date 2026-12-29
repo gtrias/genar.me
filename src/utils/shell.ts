@@ -1,5 +1,6 @@
 import { identity } from '../brand/identity.js';
-import { projects as brandProjects } from '../brand/projects.js';
+import type { BrandProject } from '../brand/projects.js';
+import { archive, projectsOutsideArchive } from '../config/archive';
 import { writingLink } from '../config/links';
 import { workFiles } from '../config/workFiles';
 import { LOGO } from '../config/logo';
@@ -37,6 +38,7 @@ class Shell {
     const home: FileSystemNode = { name: 'home', type: 'directory', children: new Map() };
     const genar: FileSystemNode = { name: 'genar', type: 'directory', children: new Map() };
     const projects: FileSystemNode = { name: 'projects', type: 'directory', children: new Map() };
+    const archiveDir: FileSystemNode = { name: 'archive', type: 'directory', children: new Map() };
     const work: FileSystemNode = { name: 'work', type: 'directory', children: new Map() };
     const articles: FileSystemNode = { name: 'articles', type: 'directory', children: new Map() };
 
@@ -45,12 +47,14 @@ class Shell {
       work.children?.set(name, { name, type: 'file', content });
     }
 
-    // projects/ and articles/ come from genar-brand, so they match the GitHub profile
-    for (const project of brandProjects) {
+    // projects/, archive/ and articles/ come from genar-brand, so they match the GitHub profile
+    const addProject = (directory: FileSystemNode, project: BrandProject) => {
       const lines = [`# ${project.name}`, '', project.tagline, '', project.url];
       if (project.repo && project.repo !== project.url) lines.push(`Source: ${project.repo}`);
-      projects.children?.set(`${project.id}.md`, { name: `${project.id}.md`, type: 'file', content: lines.join('\n') });
-    }
+      directory.children?.set(`${project.id}.md`, { name: `${project.id}.md`, type: 'file', content: lines.join('\n') });
+    };
+    for (const project of projectsOutsideArchive) addProject(projects, project);
+    if (archive) addProject(archiveDir, archive);
     if (writingLink) {
       articles.children?.set('README.md', {
         name: 'README.md',
@@ -61,6 +65,7 @@ class Shell {
 
     if (genar.children) {
       genar.children.set('projects', projects);
+      if (archive) genar.children.set('archive', archiveDir);
       genar.children.set('work', work);
       genar.children.set('articles', articles);
     }

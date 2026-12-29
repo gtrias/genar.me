@@ -1,9 +1,9 @@
 import { createSignal } from 'solid-js';
 import { IDLE_MS, SCREENSAVERS, WAKE_GRACE_MS, type SaverName } from '../config/screensavers';
-import { projectsOpen } from './projectsScreen';
+import { glassScreen } from './glassScreen';
 
 // Which screensaver is on the glass, if any. Shared by the idle timer, the hidden command and the
-// CRT view; kept here for the same hot-update reason as projectsScreen.
+// CRT view; kept here for the same hot-update reason as glassScreen.
 const [active, setActive] = createSignal<SaverName | null>(null);
 export const activeScreensaver = active;
 
@@ -25,7 +25,7 @@ const arm = () => {
   if (active() || document.hidden || reducedMotion()) return;
   timer = window.setTimeout(() => {
     if (reducedMotion()) return;
-    if (blockers.size > 0 || projectsOpen()) arm();
+    if (blockers.size > 0 || glassScreen()) arm();
     else startScreensaver();
   }, IDLE_MS);
 };

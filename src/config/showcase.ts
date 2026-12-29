@@ -16,5 +16,4 @@ export const SHOWCASE: Record<string, { shelf: Shelf; shot: string }> = {
   vesta: { shelf: 'apps', shot: '/showcase/vesta.webp' },
   deplayer: { shelf: 'apps', shot: '/showcase/deplayer.webp' },
   slidetime: { shelf: 'apps', shot: '/showcase/slidetime.webp' },
-  'fake-os': { shelf: 'apps', shot: '/showcase/fake-os.webp' },
 };

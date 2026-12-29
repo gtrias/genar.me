@@ -20,8 +20,6 @@ export class CommandRegistry {
         this.commands.set(command.metadata.name, command);
       }
     });
-
-    console.log(`✓ Registered ${this.commands.size} commands`);
   }
 
   get(commandName: string): Command | undefined {

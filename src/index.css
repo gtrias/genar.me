@@ -481,7 +481,7 @@ body {
   mix-blend-mode: multiply;
 }
 
-/* Projects shown on the glass instead of the terminal (ProjectsScreen.tsx): the terminal's phosphor
+/* Projects and Archive, shown on the glass instead of the terminal (GlassScreen.tsx): the terminal's phosphor
    colours, type size and row pitch, with soft scanlines. Plain HTML, so it is not curved like the
    shader's picture; the frame still hides its corners. */
 .crt-projects {
@@ -576,6 +576,11 @@ body {
   padding-top: 0.3em;
 }
 
+/* Archive: three across, or two on a phone, so its six pictures fill their rows */
+.crt-archive-shelf {
+  grid-template-columns: repeat(auto-fill, minmax(max(9em, 100% / 3 - 1.2em), 1fr));
+}
+
 /* the whole card is one link; the action sits at the bottom so the buttons of a row line up */
 .crt-projects .crt-projects-card {
   display: flex;
@@ -665,7 +670,9 @@ body {
 }
 
 .crt-projects-card:hover .crt-projects-action,
-.crt-projects-card:focus-visible .crt-projects-action {
+.crt-projects-card:focus-visible .crt-projects-action,
+.crt-projects a.crt-projects-action:hover,
+.crt-projects a.crt-projects-action:focus-visible {
   background: var(--phosphor-fg);
   color: var(--phosphor-bg);
   text-shadow: none;
@@ -706,6 +713,18 @@ body {
 .crt-projects a:not(.crt-projects-card):focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+/* what the collection is, then the link to all of it, at the left edge of the text area */
+.crt-projects .crt-archive-intro p {
+  padding: 0;
+  margin-bottom: 0.5em;
+}
+
+.crt-projects a.crt-projects-action {
+  display: inline-block;
+  margin-top: 0.3em;
+  text-decoration: none;
 }
 
 .crt-projects-back:hover,
@@ -834,23 +853,23 @@ body {
   transform-origin: center top;
 }
 
-/* Keys: the mock's block of 4 x 80px keys with 7px gaps, holding five keys scaled to 0.8 (64px, 5.6px
-   gaps) since PROJECTS joined the four links */
+/* Keys: the mock's block of 4 x 80px keys with 7px gaps, holding six keys scaled to 0.665
+   (53px, 4.7px gaps) since PROJECTS and ARCHIVE joined the four links */
 .panel-buttons {
   display: flex;
   flex-direction: column;
-  gap: 0.56cqh;
+  gap: 0.46cqh;
   margin-top: 3.4cqh;
 }
 
 /* One key = dark metal bracket holding a lamp bezel and a key cap: bracket x 1212-1499, cap from
-   x 1287 and y +7 to -7 of the 80px row on the mock (sizes here are 0.8 of those) */
+   x 1287 and y +7 to -7 of the 80px row on the mock (heights here are 0.665 of those) */
 .panel-button {
   display: flex;
   align-items: stretch;
   width: 100%;
-  height: 6.21cqh;
-  padding: 0.4cqh 0.4cqh 0.56cqh 0.48cqh;
+  height: 5.17cqh;
+  padding: 0.33cqh 0.33cqh 0.47cqh 0.4cqh;
   box-sizing: border-box;
   border: 0;
   border-radius: 0.56cqh;
@@ -873,7 +892,7 @@ body {
 .panel-lamp {
   position: relative;
   flex-shrink: 0;
-  width: 5.2cqh;
+  width: 4.7cqh;
   border-radius: 0.35cqh;
   background: linear-gradient(180deg, #9a8d78, #857865 55%, #786b58);
   box-shadow:
@@ -886,7 +905,7 @@ body {
 .panel-lamp::before {
   content: '';
   position: absolute;
-  inset: 1.02cqh 0.36cqh 1.02cqh 1.1cqh;
+  inset: 0.85cqh 0.33cqh 0.85cqh 0.95cqh;
   border-radius: 0.3cqh;
   background:
     radial-gradient(circle, #fefab0 0, #fef08c 0.23cqh, #fdd752 0.39cqh, #eb9f26 0.54cqh, #94501a 0.7cqh, #4a2814 0.86cqh, rgba(60, 40, 25, 0) 0.96cqh),

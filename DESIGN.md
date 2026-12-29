@@ -77,8 +77,9 @@ The console keeps the mock's 3:2 frame at every desktop size, so sizes are conta
 
 ## 7. Components
 
-- **Panel keys** (PROJECTS, GitHub, GitLab, LinkedIn, Articles), keypad, avatar: in `ControlPanel.tsx`.
+- **Panel keys** (PROJECTS, ARCHIVE, GitHub, GitLab, LinkedIn, Articles), keypad, avatar: in `ControlPanel.tsx`.
 - **Projects screen:** shelves Apps ("Try") and Games ("Play") of screenshot cards, tinted phosphor green, true colour on hover or focus. Screenshots 640x400 webp from the live products.
+- **Archive screen:** what fiction-os is, one bordered link to the whole collection, and six of its systems as the same cards, three across or two on a phone, without an action of their own.
 - **Front controls:** full-screen key and power button with one fixed accessible name each; status lamp.
 
 ## 8. Do's and Don'ts

@@ -16,6 +16,14 @@ _Avoid_: Inactive, AFK
 Any key, click, touch or keypad press that ends a Screensaver. It is swallowed and never reaches the shell.
 _Avoid_: Dismiss key
 
+**Archive**:
+The section that presents fiction-os, the collection of fictional operating systems, apart from the projects.
+_Avoid_: fake-os (its first name, still the name of its repository)
+
+**System**:
+One computer of the collection, rebuilt as a tribute.
+_Avoid_: Clone, replica
+
 **Easter egg trigger**:
 The undocumented `screensaver` command that starts a Screensaver on demand, bypassing Idle.
 _Avoid_: Debug command

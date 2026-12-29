@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "2001-hal-9000",
+    "system": "HAL 9000",
+    "work": "2001: A Space Odyssey",
+    "years": "1968"
+  },
+  {
+    "slug": "kitt-dash",
+    "system": "KITT dashboard",
+    "work": "Knight Rider, seasons 3–4",
+    "years": "1984–86"
+  },
+  {
+    "slug": "eva-magi",
+    "system": "MAGI",
+    "work": "Neon Genesis Evangelion",
+    "years": "1995–96"
+  },
+  {
+    "slug": "deus-ex-hud",
+    "system": "Augmented vision display",
+    "work": "Deus Ex",
+    "years": "2000"
+  },
+  {
+    "slug": "hypnospace-hypnos",
+    "system": "HypnOS",
+    "work": "Hypnospace Outlaw",
+    "years": "2019"
+  },
+  {
+    "slug": "escape-ny-glider",
+    "system": "Glider navigation screen",
+    "work": "Escape from New York",
+    "years": "1981"
+  }
+]
