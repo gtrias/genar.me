@@ -18,21 +18,21 @@
     "years": "1995–96"
   },
   {
-    "slug": "deus-ex-hud",
-    "system": "Augmented vision display",
-    "work": "Deus Ex",
-    "years": "2000"
+    "slug": "yorha-system-menu",
+    "system": "System menu",
+    "work": "NieR:Automata",
+    "years": "2017"
   },
   {
-    "slug": "hypnospace-hypnos",
-    "system": "HypnOS",
-    "work": "Hypnospace Outlaw",
-    "years": "2019"
+    "slug": "skyfall-q-hack",
+    "system": "Code wall",
+    "work": "Skyfall",
+    "years": "2012"
   },
   {
-    "slug": "escape-ny-glider",
-    "system": "Glider navigation screen",
-    "work": "Escape from New York",
-    "years": "1981"
+    "slug": "johnny-mnemonic-cyberspace",
+    "system": "Cyberspace",
+    "work": "Johnny Mnemonic",
+    "years": "1995"
   }
 ]
