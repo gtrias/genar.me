@@ -96,11 +96,11 @@ export const projects = [
     "repo": "https://github.com/gtrias/fake-os"
   },
   {
-    "id": "fika",
-    "name": "Genar | Fika",
+    "id": "blog",
+    "name": "Blog",
     "kind": "writing",
     "tagline": "Long-form writing on building software, local AI and working as an indie developer.",
-    "url": "https://genar.fika.bar",
+    "url": "https://genar.me/blog/",
     "featured": true
   }
 ];

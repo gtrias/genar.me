@@ -48,10 +48,10 @@ export const identity = {
       "display": "@genar_tr"
     },
     {
-      "id": "fika",
-      "label": "fika.bar",
-      "url": "https://genar.fika.bar",
-      "display": "genar.fika.bar"
+      "id": "blog",
+      "label": "Blog",
+      "url": "https://genar.me/blog/",
+      "display": "genar.me/blog"
     }
   ]
 };
