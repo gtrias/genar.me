@@ -2,6 +2,7 @@ import { For, Show } from 'solid-js';
 import type { BrandProject, BrandProjectKind } from '../brand/projects.js';
 import { projectsOutsideArchive as projects } from '../config/archive';
 import { isOnSite } from '../config/blog';
+import { findGame, openGameTab, playsInGlass } from '../config/games';
 import { SHELVES, SHOWCASE, type Shelf } from '../config/showcase';
 import GlassScreen, { GroupTitle } from './GlassScreen';
 
@@ -56,7 +57,20 @@ const ProjectsScreen = () => (
             <For each={group.items}>
               {(project) => (
                 <li>
-                  <a class="crt-projects-card" href={project.url} target="_blank" rel="noopener noreferrer">
+                  {/* A game that plays in the glass opens there, as its name typed in the shell does;
+                      on a phone it takes a new tab after all */}
+                  <a
+                    class="crt-projects-card"
+                    {...(findGame(project.id)?.embed
+                      ? { href: `#play/${project.id}` }
+                      : { href: project.url, target: '_blank', rel: 'noopener noreferrer' })}
+                    onClick={(event) => {
+                      const game = findGame(project.id);
+                      if (!game?.embed || playsInGlass(game)) return;
+                      event.preventDefault();
+                      openGameTab(game);
+                    }}
+                  >
                     <span class="crt-projects-shot">
                       <Show when={SHOWCASE[project.id]}>
                         {(entry) => (

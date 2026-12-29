@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Terminal } from '@xterm/xterm';
 import { createTerminalTexture, renderScreensaver, updateTerminalTexture } from '../utils/terminalTexture';
 import { activeScreensaver } from '../state/screensaver';
+import { playingGame } from '../state/glassScreen';
 import vertShader from '../shaders/crt.vert?raw';
 import fragShader from '../shaders/crt.frag?raw';
 import { PHOSPHOR } from '../config/phosphor';
@@ -112,6 +113,8 @@ const CRTScene = (props: CRTSceneProps) => {
 
       const animate = () => {
         animationFrameId = requestAnimationFrame(animate);
+        // A game playing covers the whole picture: leave the machine to it
+        if (playingGame()) return;
 
         // Update texture periodically
         const now = Date.now();

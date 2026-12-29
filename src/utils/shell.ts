@@ -3,15 +3,19 @@ import type { BrandProject } from '../brand/projects.js';
 import { archive, projectsOutsideArchive } from '../config/archive';
 import { BLOG_URL } from '../config/blog';
 import { workFiles } from '../config/workFiles';
+import { GAMES, type Game } from '../config/games';
+import { launchGame } from './launchGame';
 import { LOGO } from '../config/logo';
 import { CommandRegistry } from './CommandRegistry';
 import type { CommandResult, CommandContext } from '../commands/types';
 import type { Terminal } from '@xterm/xterm';
 
-interface FileSystemNode {
+export interface FileSystemNode {
   name: string;
   type: 'file' | 'directory';
   content?: string;
+  // An executable that runs this game
+  game?: Game;
   children?: Map<string, FileSystemNode>;
 }
 
@@ -77,10 +81,16 @@ class Shell {
         type: 'directory',
         children: new Map(),
       });
+      // The games run by name, like those of a Linux system in /usr/games: each a small launcher script
+      const games: FileSystemNode = { name: 'games', type: 'directory', children: new Map() };
+      for (const game of GAMES) {
+        const content = `#!/bin/sh\n# ${game.name}\nexec xdg-open ${game.url} "$@"`;
+        games.children?.set(game.id, { name: game.id, type: 'file', content, game });
+      }
       root.children.set('usr', {
         name: 'usr',
         type: 'directory',
-        children: new Map(),
+        children: new Map([['games', games]]),
       });
     }
 
@@ -159,7 +169,26 @@ class Shell {
     }
 
     this.addToHistory(trimmed);
-    const parts = trimmed.split(/\s+/);
+    // A list of commands, as in sh: after `;` the next one always runs, after `&&` only if this one
+    // succeeded. Each output is shown before the next command starts, which may write on its own.
+    const steps = trimmed.split(/\s*(&&|;)\s*/);
+    let output = '';
+    let result: CommandResult = { output: '', exitCode: 0 };
+    for (let i = 0; i < steps.length; i += 2) {
+      if (i > 0 && steps[i - 1] === '&&' && result.exitCode !== 0) break;
+      if (!steps[i]) continue;
+      if (output && terminal) {
+        terminal.write(output);
+        output = '';
+      }
+      result = await this.executeOne(steps[i], terminal);
+      output += result.output;
+    }
+    return { output, exitCode: result.exitCode };
+  }
+
+  private executeOne(command: string, terminal?: Terminal): Promise<CommandResult> {
+    const parts = command.split(/\s+/);
     const commandName = parts[0].toLowerCase();
     const args = parts.slice(1);
 
@@ -168,7 +197,24 @@ class Shell {
       terminal,
     };
 
+    const executable = this.findExecutable(parts[0]);
+    if (executable) return this.run(executable, parts[0], terminal);
     return this.commandRegistry.execute(commandName, args, context);
+  }
+
+  // What a word names to run, as a shell would: a path when it has a '/', else a name looked up in
+  // /usr/games (the PATH). The commands keep precedence over games of the same name.
+  private findExecutable(word: string): FileSystemNode | null {
+    if (word.includes('/')) return this.resolvePath(word);
+    if (this.commandRegistry.has(word.toLowerCase())) return null;
+    const game = this.resolvePath(`/usr/games/${word}`);
+    return game?.game ? game : null;
+  }
+
+  private async run(node: FileSystemNode, word: string, terminal?: Terminal): Promise<CommandResult> {
+    if (node.game) return { output: await launchGame(node.game, terminal), exitCode: 0 };
+    const reason = node.type === 'directory' ? 'Is a directory' : 'Permission denied';
+    return { output: `${word}: ${reason}\n`, exitCode: 126 };
   }
 
   // Completions for the word before the cursor; each one replaces that whole word.
@@ -178,8 +224,11 @@ class Shell {
     const currentArg = parts[parts.length - 1];
 
     if (parts.length === 1) {
+      // A path completes to the files it can run; a name to the commands and the games in the PATH
+      if (currentArg.includes('/')) return this.completePath(currentArg, 'file');
       const prefix = currentArg.toLowerCase();
-      return this.commandRegistry.getCommandNames().filter((name) => name.startsWith(prefix));
+      const names = [...this.commandRegistry.getCommandNames(), ...GAMES.map((game) => game.id)];
+      return [...new Set(names)].filter((name) => name.startsWith(prefix));
     }
 
     const commandName = parts[0].toLowerCase();
@@ -231,6 +280,7 @@ ${identity.intro.join('\n')}
 
 ${hint}
 Prefer a plain page? Type "classic".
+\x1b[90mBored? ls /usr/games\x1b[0m
 
 `;
   }

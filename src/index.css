@@ -1238,3 +1238,41 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A game playing in the glass (GameScreen.tsx): a one-line bar over the game's own picture, which
+   fills the rest of the text area. No scanlines over the game: it brings its own look. */
+.crt-game {
+  background: var(--phosphor-bg);
+}
+
+.crt-game-body {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+}
+
+.crt-game-header {
+  flex-wrap: nowrap;
+  margin-bottom: 0.5em;
+  white-space: nowrap;
+}
+
+.crt-game-header h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crt-game-actions {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+}
+
+.crt-game-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 1px solid var(--phosphor-dim);
+  background: #000;
+}
