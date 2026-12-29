@@ -29,3 +29,4 @@ Thumbs.db
 
 # Astro
 blog/.astro
+blog/node_modules
