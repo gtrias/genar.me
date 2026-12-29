@@ -1,22 +1,10 @@
 @import 'tailwindcss';
+@import './styles/palette.css';
 
 /* 1979 console, rebuilt from the approved mock (retrofuturism-1, 1536x1024): aged cream monitor,
    worn metal side panel, Phillips screws. Sizes use container units so the proportions measured on
    the mock hold at any size: cqh/cqw of .console-monitor for the monitor, of .console for the panel. */
 :root {
-  --page: #1b1b19;
-  --housing-hi: #d3c8b5;
-  --housing: #cbbfab;
-  --housing-lo: #c0b29c;
-  --metal-hi: #6f6457;
-  --metal: #5a5045;
-  --metal-lo: #3a332b;
-  --ink: #2a261f;
-  --amber: #ffb23e;
-  --lamp-green: #43f06c;
-  --power-red: #e0322b;
-  /* DIN-style condensed bold, self-hosted so the labels match the mock on every platform */
-  --label: 'Barlow Semi Condensed', 'DIN Alternate', Bahnschrift, 'Arial Narrow', sans-serif;
   --grime: url('/textures/grime.svg');
   --metal-tex: url('/textures/metal.svg');
   /* Screws: brighter heads in the cream housing, darker steel ones on the metal panel */

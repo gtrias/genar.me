@@ -1,13 +1,14 @@
 import { For, Show } from 'solid-js';
 import { identity } from '../brand/identity.js';
 import { archive } from '../config/archive';
+import { isOnSite } from '../config/blog';
 import { socialLinks, writingLink } from '../config/links';
 import { KEYPAD_EVENT } from '../config/keypad';
 import { glassScreen, toggleGlassScreen, type GlassScreen } from '../state/glassScreen';
 
 // The approved design's four link keys, under PROJECTS and ARCHIVE, which show their list on the screen;
 // the X/Twitter link stays out of the panel.
-const buttons = [...socialLinks.filter((l) => l.id !== 'twitter'), ...(writingLink ? [writingLink] : [])];
+const buttons = [...socialLinks.filter((l) => l.id !== 'twitter'), writingLink];
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 // A key that shows its screen on the glass, lit while it is there
@@ -42,7 +43,12 @@ const ControlPanel = () => (
       </Show>
       <For each={buttons}>
         {(link) => (
-          <a href={link.url} target="_blank" rel="noopener noreferrer" class="panel-button">
+          <a
+            href={link.url}
+            target={isOnSite(link.url) ? undefined : '_blank'}
+            rel={isOnSite(link.url) ? undefined : 'noopener noreferrer'}
+            class="panel-button"
+          >
             <span class="panel-lamp" aria-hidden="true" />
             <span class="panel-key">
               <span class="panel-label">{link.text}</span>

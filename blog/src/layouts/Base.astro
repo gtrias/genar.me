@@ -1,0 +1,87 @@
+---
+// Shell of every blog page: metadata, the reading bar and the footer. The look is direction B of the
+// genarme-blog prototypes (clean dark reading, phosphor details), on the console's own palette.
+import '@fontsource/jetbrains-mono/300.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/barlow-semi-condensed/600.css';
+import '@fontsource/barlow-semi-condensed/800.css';
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import '../../../src/styles/palette.css';
+import '../styles/blog.css';
+import { identity } from '../../../src/brand/identity.js';
+import { PHOSPHOR } from '../../../src/config/phosphor';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Absolute or site-relative image for link previews; the site's own card when absent */
+  image?: string;
+  /** Set on post pages */
+  published?: Date;
+  current?: 'blog';
+}
+
+const { title, description, image, published, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(image ?? '/og.png', Astro.site).href;
+const phosphor = {
+  'phosphor-bg': PHOSPHOR.background,
+  'phosphor-fg': PHOSPHOR.foreground,
+  'phosphor-glass': PHOSPHOR.glass,
+  'phosphor-dim': PHOSPHOR.dim,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={identity.name} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/genar-avatar.png" />
+    <link rel="alternate" type="application/rss+xml" title={`${identity.shortName}: blog`} href={`${base}/rss.xml`} />
+    <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+    <meta property="og:site_name" content={identity.name} />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    {published && <meta property="article:author" content={identity.name} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:global define:vars={phosphor}></style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <slot name="top" />
+    <header class="bar">
+      <div class="bar-in">
+        <a class="wordmark" href={`${base}/`}><b>genar@terminal</b>:~/blog$</a>
+        <nav aria-label="Blog">
+          <a href={`${base}/`} aria-current={current === 'blog' ? 'page' : undefined}>Blog</a>
+          <a href={`${base}/rss.xml`}>RSS</a>
+        </nav>
+        <a class="term" href="/"><span aria-hidden="true">&gt;_</span><span>Terminal version</span></a>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <p>{identity.name}. {identity.thesis}.</p>
+        <p><a href="/">genar.me</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

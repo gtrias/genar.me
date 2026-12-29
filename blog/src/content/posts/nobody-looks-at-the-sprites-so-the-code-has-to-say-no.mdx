@@ -1,0 +1,123 @@
+---
+title: "Nobody looks at the sprites, so the code has to say no"
+excerpt: "How my game decides on its own that a walk cycle drawn by an image model is not good enough, what that costs, and what the checks miss."
+date: 2026-12-28T11:53:34Z
+fika: "https://genar.fika.bar/nobody-looks-at-the-sprites-so-the-code-has-to-say-no-01MAY79FZYZ5MCM0PT4PR8582Z"
+cover: "/blog/images/nobody-looks-at-the-sprites-so-the-code-has-to-say-no/1.png"
+---
+
+*How my game decides on its own that a walk cycle drawn by an image model is not good enough, what that costs, and what the checks miss.*
+
+Every creature in [Mythgrow](https://mythgrow.site), my game, hatches from an egg and needs a walk cycle: four directions, four frames each. I wanted it drawn from the creature's own art, by an image model, at the moment of hatching. But players hatch whenever they play and I am not there. So the code has to decide whether a drawing is good enough, and it has to decide before it pays for a second one.
+
+My first way of cutting those drawings was wrong. I had asked the model for a 4x4 grid, so I cut the image into quarters. In the pilot, one of the walk sheets from gpt-image-2 had its fourth row sitting across the line between the third and fourth quarters, so part of every creature in that row landed in the cell above. The drawing was fine, but my slicing broke it.
+
+"Pilot" here means a run on 2026-11-05: 8 creatures, 41 calls. The code has changed since. Where I have numbers from the live game I say so, but that log mixes players' creatures with my own tests, and I have not separated them.
+
+## What goes in, what comes out
+
+The model gets two images: the creature's art and a format sheet taken from the game's own collection. The prompt asks for 16 square frames with hard-edged pixels, on a flat magenta or cyan background. The rows are back, right, front and left, and the columns are step, stand, step, stand. The key colour is whichever one fewer pixels of the creature's art lean towards, so a purple creature does not lose its body to its own background.
+
+Two providers draw, in order: first Codex (the CLI, one to three minutes a drawing), then gpt-image-2 at medium quality. Whatever comes back goes into one function, `snapWalkSheet`, that returns a 48 px game sheet or a list of problems.
+
+## Fixed slicing fails
+
+On one 1024 px sheet from the pilot, the rows sat at about y 50–225, 265–435, 500–675 and 730–895, so the line of the last quarter went through the fourth row. The 1254 px drawings from Codex do keep their cells, but gpt-image-2 often does not, and it is no use as a fallback if I cannot slice what it draws.
+
+So the code looks for empty space instead. It finds the four row bands from pixel rows with nothing in them, and inside each band the four column bands from empty columns. When there are more than four, because a staff floats apart from its holder or the model left a speck, it closes the narrowest gaps first. If the result is not exactly 4 × 4, the sheet is refused as `layout`.
+
+<figure class="screen">
+  <img src="/blog/images/nobody-looks-at-the-sprites-so-the-code-has-to-say-no/1.png" alt="" loading="lazy" decoding="async" />
+</figure>
+
+*Figure 1. Synthetic: a walk sheet from the game's collection laid out on a 1024 px canvas with drifting rows. It is not a model drawing. The red grid cuts row 4; the green boxes are what* `frameBoxes` *finds.*
+
+In the pilot, at medium quality, 8 of 17 calls passed with fixed 4×4 cells, 10 with frames found by the gaps, and 12 once the pixel size was also read off those frames.
+
+## Reading the pixel size
+
+Image models do not draw pixel art on a grid. The "pixels" are uneven blobs of three to eight image pixels with soft edges. To get a real sprite, you need the real pixel size, and Retro Diffusion's Pixel Art Fixer finds it. I run it as WebAssembly inside the backend.
+
+If you give it a whole sheet, the fixer can lock onto the layout of the sheet instead of the pixels. In the pilot, detection over all 16 cells passed 5 of 16 low-quality sheets, and detection on single frames passed 11 of 16. So the code reads three frames (front step, front stand, right-side step), each cropped from its own gap-found box with a little margin, and asks them to agree.
+
+```ts
+const step = sorted[Math.floor(sorted.length / 2)];
+const agreeing = sorted.filter((s) => Math.abs(s - step) <= STEP_TOLERANCE * step).length;
+return step >= 2 && agreeing > Math.max(1, sorted.length / 2) ? step : undefined;
+```
+
+`STEP_TOLERANCE` is 0.15. At least two of the three have to be within 15% of the median, and the median has to be at least 2 px, or the sheet is refused as `grid`. The usual problem in the pilot was the fixer picking a multiple of the real size on some frames.
+
+## What gets refused
+
+Once the pixel size is known, the sheet is rebuilt on its true grid, cut into 48 px frames with the feet on one line, and checked.
+
+- `grid`: the three pixel sizes disagree, or are under 2 px. It catches soft or mixed-size drawings.
+- `layout`: not 4 rows of 4 frames. It catches a missing or merged frame.
+- `content`: a frame has under 40 opaque pixels. It catches an empty frame.
+- `height`: a frame is more than 15% off the median height. It catches a cut-off frame, or a creature that shrinks.
+- `opaque`: the median frame has under 250 opaque pixels. It catches a creature too small to read.
+- `background`: the median frame is more than half filled. It catches a background that was not removed.
+
+The thresholds for a player's sheet have not changed since 2026-11-05, the day the background check was added.
+
+<figure class="screen">
+  <img src="/blog/images/nobody-looks-at-the-sprites-so-the-code-has-to-say-no/2.png" alt="" loading="lazy" decoding="async" />
+  <figcaption>Figure 2. Top left: a real Codex drawing of a creature from the game's collection, as the pipeline returns it. The other three: the same drawing with one fault injected, each judged by the real code. I did not get a naturally refused drawing in four Codex calls, and no player's creature appears in any figure.</figcaption>
+</figure>
+
+On the live game, about half of the refused drawings were `grid`, about a third `opaque` and the rest `height`. `layout`, `content` and `background` never fired. This comes from the archive of raw drawings, and about half of that archive is from the day I built the pipeline, so it includes my own tests.
+
+## Retry, fall back, give up
+
+A refused drawing gets one more try on the same provider, because the same prompt gives a different drawing next time. Then the next provider, with the same rule. That is up to four drawings per creature, if a call still fits in the nine minutes a run is allowed. If none passes, the creature walks with its still image, and the sheet is drawn again once an hour, up to five times.
+
+In the walk-sheet log, roughly seven in ten runs got their sheet from the first drawing, and about one in ten ended with none. The sample is small, so read that as a rough size, not a rate.
+
+## What it costs
+
+<figure class="screen">
+  <img src="/blog/images/nobody-looks-at-the-sprites-so-the-code-has-to-say-no/3.png" alt="" loading="lazy" decoding="async" />
+  <figcaption>Figure 3. Shares read from the live game's generation log. The log mixes players' creatures with my tests and, for the diagonals, a backfill. The walk-sheet sample is small, so those bars are rounded and rough.</figcaption>
+</figure>
+
+The costs here are gpt-image-2 API spend only. A gpt-image-2 drawing costs about $0.06, and an accepted one takes about 45 seconds. An accepted Codex drawing takes about 90. From the first attempt to a finished sheet, the median walk-sheet run took about 80 seconds.
+
+**Walk sheets.** The sample is small, so I give no decimals and draw no conclusion from it. Somewhere between four and five in ten drawings were refused, from either provider, and about 40% of what I paid went on drawings the checks refused. A delivered sheet cost about 5 cents on average, counting the creatures that got none. Codex delivered about half of them. The pilot had estimated about $0.08 per creature (medium, one retry, RetroDiffusion as the last resort).
+
+**Diagonals.** These are the bigger sample. They are a second sheet of ¾ views, drawn from the walk sheet, snapped the same way and then judged again by comparing row heights with the walk views. Their log is not normal play: it is almost entirely a backfill that drew them for creatures that already had a walk sheet, plus the retries of its refused drawings.
+
+About three quarters of Codex's diagonals were refused (76%), and about half of gpt-image-2's (53%). Of what I paid, 53% bought drawings that were thrown away. Averaged over every delivered sheet, Codex's included, a sheet cost under 4 cents.
+
+Nearly three quarters of those refusals include one rule: no 96 px close-up could be cut to match the one the creature's own sheet has; I think mostly because the drawing had too few native pixels. That is a rule of my game, so the drawing itself may be fine.
+
+## Good drawings refused by mistake
+
+I cannot measure this where it matters. Nobody labelled the refused drawings, so I have no false-refusal rate for players' creatures. I only have two small things.
+
+In the pilot, one sheet that failed `grid` was clean by eye.
+
+I also ran the size checks over the game's own collection sheets, the ones I accepted (code art, or model art reviewed by hand). 55 of 111 would be refused, 41 for `height` and 32 for `opaque` (some fail both). Small creatures such as snails, beetles, and bats fail the opaque floor. Creatures whose side view stands lower than the front fail height. I only widened the rules for the two kinds I knew were different: giants and little followers.
+
+So good drawings do get refused, and that can cost another call. I do not know how often it happens.
+
+## What the checks do not look at
+
+They do not check the row order, whether it is the right creature, or whether the legs move. The pilot already said so, and it is still true today. For that I rely on the prompt.
+
+<figure class="screen">
+  <img src="/blog/images/nobody-looks-at-the-sprites-so-the-code-has-to-say-no/4.png" alt="" loading="lazy" decoding="async" />
+  <figcaption>Figure 4. Built from the same real drawing by copying cells around, then run through the real code: no problem reported. Left, the rows for front and back are swapped. Right, every frame in a row is the same standing frame.</figcaption>
+</figure>
+
+For the diagonals, `judgeDiagonal` compares each row's height with the two walk views it stands between. That tells me the size is consistent, but it could still be another creature. I have a vision judge for NPC sheets (is a four-legged animal standing on two legs, is there scenery left), but it is not in the path of a player's creature, because it is a paid call and it only answers those two questions.
+
+There are two checks I could add and have not: the distance between the sheet's palette and the creature's art, and the difference between each step frame and its stand frame.
+
+## Whose work this stands on
+
+The pixel size comes from [Retro Diffusion's Pixel Art Fixer](https://github.com/Retro-Diffusion/pixel-art-fixer) (MIT), which I compile to WebAssembly from a pinned revision. Without it, there is no `grid` check at all. PNG handling is [Jimp](https://github.com/jimp-dev/jimp), and the first-choice drawings come from OpenAI's Codex CLI.
+
+I am not the first to put checks on generated sprites. [Agent Sprite Forge](https://github.com/0x0funky/agent-sprite-forge) (MIT) is a set of agent skills that snaps pictures to their own pixel grid, keys backgrounds, builds whole sets from one approved still, and reports numeric QA together with a list of what that QA does not prove. It is made to be run by a developer with an agent and an approval step. Mine runs alone, at hatch time, on one creature. I have not compared the two.
+
+If you also run an image model with nobody reviewing, I would like to hear which checks you ended up with. I hope this saves you a few retries!

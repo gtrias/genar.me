@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { identity } from '../../../src/brand/identity.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base title={`Not found | ${identity.name}`} description="This page is not on the blog.">
+  <div class="index-head">
+    <h1>Not found</h1>
+    <p class="intro">Nothing lives at this address. Old posts from the 2017-2019 site are gone; the newer ones are all <a href={`${base}/`}>on the blog</a>.</p>
+  </div>
+</Base>
