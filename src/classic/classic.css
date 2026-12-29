@@ -374,8 +374,16 @@ section > .wrap {
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.card > p {
+  flex: 1;
+}
+
+.shotlink {
   display: block;
-  text-decoration: none;
 }
 
 /* Screenshots tinted phosphor, as on the PROJECTS screen; their own colours on hover or focus */
@@ -420,17 +428,17 @@ section > .wrap {
 }
 
 .card:hover .shot img,
-.card:focus-visible .shot img {
+.card:focus-within .shot img {
   filter: none;
 }
 
 .card:hover .shot::before,
-.card:focus-visible .shot::before {
+.card:focus-within .shot::before {
   opacity: 0;
 }
 
 .card:hover .shot::after,
-.card:focus-visible .shot::after {
+.card:focus-within .shot::after {
   opacity: 0.35;
 }
 
@@ -500,14 +508,6 @@ section > .wrap {
   color: var(--phosphor-dim);
 }
 
-.act {
-  margin-left: auto;
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  color: var(--phosphor-dim);
-}
-
 .card p {
   max-width: 46ch;
   margin: 0.45rem 0 0;
@@ -517,13 +517,127 @@ section > .wrap {
 }
 
 .card:hover h3,
-.card:focus-visible h3 {
+.card:focus-within h3 {
   color: var(--phosphor-glass);
 }
 
-.card:hover .act,
-.card:focus-visible .act {
-  color: var(--amber);
+/* Two doors: Try or Play the product, and Read how when a post tells how it was made */
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.doors a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  color: var(--phosphor-glass);
+}
+
+.doors .try {
+  padding-inline: 1.25rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition:
+    background 0.16s ease-out,
+    color 0.16s ease-out;
+}
+
+.doors .try:hover,
+.doors .try:focus-visible {
+  background: var(--phosphor-fg);
+  border-color: var(--phosphor-fg);
+  color: var(--page);
+}
+
+.doors .read {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+
+.doors .read:hover {
+  text-decoration-color: currentColor;
+}
+
+/* now: the terminal's now log, one dated line each */
+.now .sechead {
+  margin-bottom: 0;
+}
+
+.now dl {
+  margin: 0;
+}
+
+.now dl > div {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr auto;
+  gap: 0.2rem 1.5rem;
+  align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+}
+
+.now dt {
+  font-family: var(--label);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--phosphor-dim);
+}
+
+.now dd {
+  margin: 0;
+}
+
+.now dd > a,
+.now dd > span {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-block: 0.6rem;
+  font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
+  line-height: 1.45;
+  text-decoration: none;
+  text-wrap: pretty;
+}
+
+.now dd > a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.now time {
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--phosphor-dim);
+}
+
+.now .src {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.now .src a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--phosphor-glass);
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--rule-strong);
 }
 
 .railhint {
@@ -715,6 +829,15 @@ section > .wrap {
   padding-left: 0.75rem;
 }
 
+.channels .note {
+  font-family: var(--mono);
+  font-weight: 300;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--body-2);
+}
+
 .at {
   margin-left: auto;
   font-family: var(--mono);
@@ -756,6 +879,10 @@ section > .wrap {
   .posts .summary {
     grid-column: auto;
   }
+
+  .now dl > div {
+    grid-template-columns: 7rem 1fr auto;
+  }
 }
 
 /* Phones: the switches drop under the name, both with their words; the rail becomes a list */
@@ -787,6 +914,38 @@ section > .wrap {
 
   .railhint {
     display: none;
+  }
+
+  /* the note gets its own line under the channel's name */
+  .channels a {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .channels .note {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .now dl > div {
+    grid-template-columns: 1fr auto;
+    padding-top: 0.9rem;
+  }
+
+  .now dd:nth-of-type(1) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .now dd:nth-of-type(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .now dd > a,
+  .now dd > span {
+    min-height: 48px;
+    padding-block: 0.25rem 0.8rem;
   }
 
   .dock {

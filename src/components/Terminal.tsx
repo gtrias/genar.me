@@ -11,6 +11,8 @@ import { KEYPAD_EVENT } from '../config/keypad';
 import { PHOSPHOR } from '../config/phosphor';
 import { XTERM_INSET, XTERM_SCROLLBAR } from '../config/screen';
 import { BIOS_LINES } from '../config/bios';
+import { dayLabel } from '../config/now';
+import { LAST_WRITE } from '../utils/nowLog';
 import { identity } from '../brand/identity.js';
 import { blockScreensaver, watchIdle } from '../state/screensaver';
 import { glassScreen } from '../state/glassScreen';
@@ -56,6 +58,8 @@ const TerminalComponent = () => {
   let releaseScreensaver: (() => void) | undefined;
   const shell = new Shell();
   let currentLine = '';
+  // A command is running: keys go to it, not to the line editor
+  let running = false;
   let cursorPosition = 0;
 
   const insertText = (text: string) => {
@@ -159,6 +163,37 @@ const TerminalComponent = () => {
     finishBoot();
   };
 
+  // Runs a line the visitor entered, then gives the prompt back
+  const runLine = (line: string) => {
+    currentLine = '';
+    cursorPosition = 0;
+    if (!line.trim()) {
+      terminal?.write(shell.getPrompt());
+      return;
+    }
+    running = true;
+    shell
+      .executeCommand(line, terminal)
+      .then((result) => {
+        if (result.output) terminal?.write(result.output);
+      })
+      .catch((error) => terminal?.write(`Error: ${error}\r\n`))
+      .finally(() => {
+        running = false;
+        terminal?.write(shell.getPrompt());
+      });
+  };
+
+  // The front panel's LAST WRITE strip: types `now` at the prompt as if the visitor had, dropping
+  // whatever was half typed
+  const runNow = () => {
+    if (!terminal || isPaused() || running) return;
+    skipBoot();
+    terminal.write('\r\x1b[2K' + shell.getPrompt() + 'now\r\n');
+    runLine('now');
+    terminal.focus();
+  };
+
   // xterm measures glyphs once, when it opens: start it only after the webfont is ready
   const start = () => {
     if (!terminalContainer) return;
@@ -239,8 +274,8 @@ const TerminalComponent = () => {
         }
         // So does a key pressed while a game launches
         if (skipLaunch()) return;
-        // Ignore input if paused
-        if (isPaused()) {
+        // Ignore input if paused, or while a command runs (one that wants keys listens itself)
+        if (isPaused() || running) {
           return;
         }
 
@@ -252,26 +287,7 @@ const TerminalComponent = () => {
         } else if (code === 13) {
           // Enter key
           terminal?.write('\r\n');
-        if (currentLine.trim()) {
-          // Execute command asynchronously
-          shell.executeCommand(currentLine, terminal).then((result) => {
-            if (result.output) {
-              terminal?.write(result.output);
-            }
-            currentLine = '';
-            cursorPosition = 0;
-            terminal?.write(shell.getPrompt());
-          }).catch((error) => {
-            terminal?.write(`Error: ${error}\r\n`);
-            currentLine = '';
-            cursorPosition = 0;
-            terminal?.write(shell.getPrompt());
-          });
-          return;
-          }
-          currentLine = '';
-          cursorPosition = 0;
-          terminal?.write(shell.getPrompt());
+          runLine(currentLine);
         } else if (code === 127 || code === 8) {
           // Backspace
           if (cursorPosition > 0) {
@@ -415,6 +431,21 @@ const TerminalComponent = () => {
         <div class="crt-vent" aria-hidden="true">
           <For each={VENT_SLOTS}>{() => <span />}</For>
         </div>
+        {/* LAST WRITE: a printed strip in a slot between the vent and the keys, the newest line of the
+            now log; pressing it runs `now` */}
+        <Show when={LAST_WRITE}>
+          {(last) => (
+            <button
+              type="button"
+              class="crt-status"
+              onClick={runNow}
+              aria-label={`Last write, ${dayLabel(last().date)}: ${last().text}. Show what I am working on now`}
+            >
+              <b>Last write {dayLabel(last().date)}</b>
+              <span>{last().text}</span>
+            </button>
+          )}
+        </Show>
         {/* Not every browser lets a page go full screen (iPhone Safari doesn't) */}
         <Show when={document.fullscreenEnabled}>
           <button type="button" onClick={enterFullscreen} class="crt-fullscreen" title="Full screen" aria-label="Full screen">

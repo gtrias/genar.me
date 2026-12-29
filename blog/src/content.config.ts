@@ -16,6 +16,9 @@ const posts = defineCollection({
     cover: z.string().optional(),
     // Where the post was first published, for posts moved from genar.fika.bar
     fika: z.string().url().optional(),
+    // genar-brand project id the post tells how it was made: its card on /classic gets "Read how" here,
+    // and the post ends with the way to the project
+    project: z.string().optional(),
   }),
 });
 

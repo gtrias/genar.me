@@ -257,6 +257,72 @@ body {
   box-shadow: 0 0 0 0.35cqh #17110c;
 }
 
+/* LAST WRITE: a printed label in a slot of the front panel, between the vent and the keys (not on the
+   mock). Pressing it runs `now`. */
+.crt-status {
+  position: absolute;
+  left: 31cqw;
+  right: 27.4cqw;
+  bottom: 4.7cqh;
+  height: 6.6cqh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45cqh;
+  padding: 0 1.4cqw;
+  border: 0;
+  border-radius: 0.6cqh;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  background: linear-gradient(180deg, #a99c86, #b9ac96);
+  box-shadow:
+    inset 0.3cqw 0.4cqh 0.3cqh rgba(40, 30, 15, 0.45),
+    0 0.15cqh 0 rgba(255, 250, 240, 0.65),
+    0 0 0 1px rgba(80, 62, 40, 0.35);
+}
+
+.crt-status b {
+  font: 800 max(11px, 1.75cqh) / 1 var(--label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.crt-status span {
+  overflow: hidden;
+  font: 400 max(11px, 1.8cqh) / 1.15 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.crt-status:hover {
+  background: linear-gradient(180deg, #b9ac96, #c9bda8);
+}
+
+.crt-status:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* Phones: the vent gives its place to the strip, which stops short of the full-screen key */
+@media (max-width: 900px) {
+  .crt-vent {
+    display: none;
+  }
+
+  .crt-status {
+    left: 7.4cqw;
+    right: calc(19.36cqw + 5.05cqh + 12px);
+    bottom: 4.1cqh;
+    height: 42px;
+    padding: 0 10px;
+    gap: 4px;
+    border-radius: 4px;
+  }
+}
+
 /* Glass box: CRTFrame covers everything outside the tube outline, so no clipping here; the shader
    adds the curvature to the picture */
 .crt-screen {

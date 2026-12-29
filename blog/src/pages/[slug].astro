@@ -3,6 +3,8 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { identity } from '../../../src/brand/identity.js';
 import { socialLinks } from '../../../src/config/links';
+import { projects } from '../../../src/brand/projects.js';
+import { SHELVES, SHOWCASE } from '../../../src/config/showcase';
 import { formatDate, getPosts, isoDate, postUrl, readingMinutes, wordCount, type Post } from '../lib/posts';
 
 export async function getStaticPaths() {
@@ -21,8 +23,12 @@ interface Props {
 
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
-const toc = headings.filter((h) => h.depth === 2);
-const { title, description, excerpt, date, cover, fika } = post.data;
+// GFM's "Footnotes" heading is not a section of the post
+const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
+const { title, description, excerpt, date, cover, fika, project: projectId } = post.data;
+const project = projectId ? projects.find((p) => p.id === projectId) : undefined;
+if (projectId && !project) throw new Error(`${post.id}: project "${projectId}" is not in genar-brand`);
+const action = project ? SHELVES[SHOWCASE[project.id]?.shelf ?? 'apps'].action : undefined;
 const words = wordCount(post);
 ---
 
@@ -77,6 +83,17 @@ const words = wordCount(post);
           )
         }
         <Content />
+        <p class="fin">
+          <span class="mark" aria-hidden="true">§</span>
+          {
+            project && (
+              <a href={project.url} rel="external">
+                {action} {project.name} →
+              </a>
+            )
+          }
+          <a href={`${import.meta.env.BASE_URL}/`.replace(/\/+/g, '/')}>All writing</a>
+        </p>
       </div>
       {
         toc.length > 1 && (
