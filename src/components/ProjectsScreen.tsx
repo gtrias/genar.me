@@ -24,6 +24,9 @@ const lists = [...new Set(projects.map((p) => p.kind))]
   .filter((kind): kind is keyof typeof KIND_TITLES => kind !== 'product')
   .map((kind) => ({ title: KIND_TITLES[kind], items: projects.filter((p) => p.kind === kind) }));
 
+// "Open source" → "open-source", for the section anchors the index links to
+const slug = (title: string) => title.toLowerCase().replace(/\s+/g, '-');
+
 // Dashed rule, longer than any screen is wide: CSS cuts it at the edge of the text area
 const SEPARATOR = '┄'.repeat(160);
 
@@ -34,9 +37,19 @@ const SEPARATOR = '┄'.repeat(160);
  */
 const ProjectsScreen = () => (
   <GlassScreen id="projects" title="Projects">
+    <ul class="crt-projects-index" aria-label="Sections">
+      <For each={[...shelves, ...lists]}>
+        {(group) => (
+          <li>
+            <a href={`#projects-${slug(group.title)}`}>{group.title}</a>
+            <span> {group.items.length}</span>
+          </li>
+        )}
+      </For>
+    </ul>
     <For each={shelves}>
       {(group) => (
-        <section class="crt-projects-group" aria-label={group.title}>
+        <section id={`projects-${slug(group.title)}`} class="crt-projects-group" aria-label={group.title}>
           <GroupTitle title={group.title} />
           <ul class="crt-projects-shelf">
             <For each={group.items}>
@@ -66,7 +79,7 @@ const ProjectsScreen = () => (
     </For>
     <For each={lists}>
       {(group) => (
-        <section class="crt-projects-group" aria-label={group.title}>
+        <section id={`projects-${slug(group.title)}`} class="crt-projects-group" aria-label={group.title}>
           <GroupTitle title={group.title} />
           <ul>
             <For each={group.items}>
