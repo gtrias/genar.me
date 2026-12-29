@@ -28,24 +28,28 @@ export const identity = {
       "id": "github",
       "label": "GitHub",
       "url": "https://github.com/gtrias",
+      "note": "Code and open source",
       "primary": true
     },
     {
       "id": "gitlab",
       "label": "GitLab",
-      "url": "https://gitlab.com/gtrias"
+      "url": "https://gitlab.com/gtrias",
+      "note": "More code"
     },
     {
       "id": "linkedin",
       "label": "LinkedIn",
       "url": "https://www.linkedin.com/pub/genar-trias-ortiz/9/592/b90",
+      "note": "Work history",
       "primary": true
     },
     {
       "id": "twitter",
       "label": "Twitter",
       "url": "https://twitter.com/genar_tr",
-      "display": "@genar_tr"
+      "display": "@genar_tr",
+      "note": "Short posts"
     },
     {
       "id": "blog",
