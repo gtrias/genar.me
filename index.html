@@ -2,6 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Whoever chose the classic page last time goes straight back to it (key: src/config/home.ts).
+      // A link to one of the terminal's screens (/#projects) still opens the terminal.
+      try {
+        if (location.pathname === '/' && !location.hash && localStorage.getItem('genar-home') === 'classic') location.replace('/classic');
+      } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <!-- %brand.*% placeholders are filled from genar-brand identity by vite.config.ts -->
@@ -18,7 +25,7 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <noscript><h1>Genar Trias Ortiz</h1><p>Software engineer passionate about the creative side of building software.</p><p><a href="https://github.com/gtrias">GitHub</a>, <a href="https://www.linkedin.com/pub/genar-trias-ortiz/9/592/b90">LinkedIn</a>. This page is a terminal and needs JavaScript.</p></noscript>
+    <noscript><h1>Genar Trias Ortiz</h1><p>Software engineer passionate about the creative side of building software.</p><p><a href="https://github.com/gtrias">GitHub</a>, <a href="https://www.linkedin.com/pub/genar-trias-ortiz/9/592/b90">LinkedIn</a>. This page is a terminal and needs JavaScript; the <a href="/classic">classic version</a> doesn't.</p></noscript>
     <div id="root"></div>
 
     <script src="/src/index.tsx" type="module"></script>

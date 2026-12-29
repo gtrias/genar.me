@@ -230,6 +230,7 @@ ${LOGO.join('\n')}
 ${identity.intro.join('\n')}
 
 ${hint}
+Prefer a plain page? Type "classic".
 
 `;
   }
