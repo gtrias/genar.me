@@ -1,5 +1,5 @@
-# Old Hexo site (2017-2019) paths: everything now lives on the home page.
-/blog / 301
+# Old Hexo site (2017-2019) paths: everything now lives on the home page, except /blog,
+# which is the blog again (dist/blog, built from blog/).
 /categories / 301
 /com / 301
 /crypto / 301
@@ -17,7 +17,6 @@
 /sys / 301
 /tags / 301
 /books.html / 301
-/blog/* / 301
 /categories/* / 301
 /com/* / 301
 /crypto/* / 301

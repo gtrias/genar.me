@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import { identity } from '../../../src/brand/identity.js';
+import { formatDate, getPosts, isoDate, postUrl, readingMinutes } from '../lib/posts';
+
+const [latest, ...rest] = await getPosts();
+const years = [...new Set(rest.map((p) => p.data.date.getUTCFullYear()))].map((year) => ({
+  year,
+  posts: rest.filter((p) => p.data.date.getUTCFullYear() === year),
+}));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const total = rest.length + (latest ? 1 : 0);
+---
+
+<Base title={`Blog | ${identity.name}`} description={identity.bio.short} current="blog">
+  <div class="index-head">
+    <h1>Blog</h1>
+    <p class="intro">{identity.bio.short}</p>
+    <p class="strip">
+      <span>{total} {total === 1 ? 'post' : 'posts'}</span>
+      <a href={`${base}/rss.xml`}>RSS</a>
+    </p>
+  </div>
+
+  <ol class="posts">
+    {
+      latest && (
+        <li class="feature">
+          <a href={postUrl(latest)}>
+            {latest.data.cover && (
+              <div class="thumb">
+                <span class="glassimg">
+                  <img src={latest.data.cover} alt="" />
+                </span>
+              </div>
+            )}
+            <div>
+              <p class="tag">
+                <span class="label">Latest</span>
+                <time class="post-date" datetime={isoDate(latest.data.date)}>{formatDate(latest.data.date)}</time>
+              </p>
+              <h2>{latest.data.title}</h2>
+              <p class="excerpt">{latest.data.excerpt}</p>
+              <p class="foot">
+                <span>{readingMinutes(latest)} min read</span>
+              </p>
+            </div>
+          </a>
+        </li>
+      )
+    }
+    {
+      years.map(({ year, posts }) => (
+        <>
+          <li class="year">
+            <h2 id={`y${year}`}>{year}</h2>
+            <span class="n">
+              {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+            </span>
+          </li>
+          {posts.map((post) => (
+            <li class={post.data.cover ? 'entry' : 'entry no-thumb'}>
+              <a href={postUrl(post)}>
+                <time class="post-date" datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+                <div>
+                  <h3>{post.data.title}</h3>
+                  <p class="excerpt">{post.data.excerpt}</p>
+                  <p class="foot">
+                    <span>{readingMinutes(post)} min read</span>
+                  </p>
+                </div>
+                {post.data.cover && (
+                  <div class="thumb">
+                    <span class="glassimg">
+                      <img src={post.data.cover} alt="" loading="lazy" decoding="async" />
+                    </span>
+                  </div>
+                )}
+              </a>
+            </li>
+          ))}
+        </>
+      ))
+    }
+  </ol>
+</Base>

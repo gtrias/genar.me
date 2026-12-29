@@ -16,5 +16,7 @@
     // Type Checking & Safety
     "strict": true,
     "types": ["vite/client"]
-  }
+  },
+  // The blog (blog/) is an Astro project with its own tsconfig
+  "exclude": ["blog", "dist", "node_modules"]
 }

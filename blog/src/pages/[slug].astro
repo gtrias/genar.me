@@ -1,0 +1,158 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { identity } from '../../../src/brand/identity.js';
+import { socialLinks } from '../../../src/config/links';
+import { formatDate, getPosts, isoDate, postUrl, readingMinutes, wordCount, type Post } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const { title, description, excerpt, date, cover, fika } = post.data;
+const words = wordCount(post);
+---
+
+<Base title={`${title} | ${identity.name}`} description={description ?? excerpt} image={cover} published={date}>
+  <div class="progress" id="progress" role="presentation" slot="top"></div>
+
+  <article>
+    <header class="post-head">
+      <p class="kicker label">
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+      </p>
+      <h1>{title}</h1>
+      {description && <p class="deck">{description}</p>}
+      <p class="meta">
+        <span>{readingMinutes(post)} min read</span>
+        <span class="sep">/</span>
+        <span>{words.toLocaleString('en-US')} words</span>
+        {
+          fika && (
+            <>
+              <span class="sep">/</span>
+              <a href={fika} rel="external">
+                Originally on Fika
+              </a>
+            </>
+          )
+        }
+      </p>
+      <div class="byline">
+        <span class="socket"><img src="/genar-avatar-4x.png" alt="" width="256" height="256" /></span>
+        <span class="who">
+          {identity.name}
+          <span><span class="lamp" aria-hidden="true"></span> {identity.thesis}</span>
+        </span>
+      </div>
+    </header>
+
+    <div class={toc.length > 1 ? 'layout' : 'layout no-toc'}>
+      <div class="prose">
+        {
+          toc.length > 1 && (
+            <details class="toc-mobile toc">
+              <summary>Contents, {toc.length} sections</summary>
+              <ol>
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )
+        }
+        <Content />
+      </div>
+      {
+        toc.length > 1 && (
+          <nav class="toc-desk toc" aria-label="Contents">
+            <span class="label">Contents</span>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    (newer || older) && (
+      <nav class="pager" aria-label="More posts">
+        {newer && (
+          <a href={postUrl(newer)} class="newer">
+            <span class="label">Newer</span>
+            <span class="t">{newer.data.title}</span>
+          </a>
+        )}
+        {older && (
+          <a href={postUrl(older)} class="older">
+            <span class="label">Older</span>
+            <span class="t">{older.data.title}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+
+  <div class="author">
+    <span class="socket"><img src="/genar-avatar-4x.png" alt="" width="256" height="256" /></span>
+    <div class="body">
+      <p class="name"><span class="lamp" aria-hidden="true"></span> {identity.name}</p>
+      <p>{identity.bio.medium}</p>
+      <ul>
+        {
+          socialLinks.map((link) => (
+            <li>
+              <a href={link.url} rel="me external">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Reading progress: the phosphor line at the top follows the scroll
+  const bar = document.getElementById('progress');
+  if (bar) {
+    const doc = document.documentElement;
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const max = doc.scrollHeight - window.innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0})`;
+    };
+    const onScroll = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    paint();
+  }
+</script>

@@ -1,7 +1,7 @@
 import { identity } from '../brand/identity.js';
 import type { BrandProject } from '../brand/projects.js';
 import { archive, projectsOutsideArchive } from '../config/archive';
-import { writingLink } from '../config/links';
+import { BLOG_URL } from '../config/blog';
 import { workFiles } from '../config/workFiles';
 import { LOGO } from '../config/logo';
 import { CommandRegistry } from './CommandRegistry';
@@ -49,19 +49,17 @@ class Shell {
 
     // projects/, archive/ and articles/ come from genar-brand, so they match the GitHub profile
     const addProject = (directory: FileSystemNode, project: BrandProject) => {
-      const lines = [`# ${project.name}`, '', project.tagline, '', project.url];
+      const lines = [`# ${project.name}`, '', project.tagline, '', new URL(project.url, identity.site).href];
       if (project.repo && project.repo !== project.url) lines.push(`Source: ${project.repo}`);
       directory.children?.set(`${project.id}.md`, { name: `${project.id}.md`, type: 'file', content: lines.join('\n') });
     };
     for (const project of projectsOutsideArchive) addProject(projects, project);
     if (archive) addProject(archiveDir, archive);
-    if (writingLink) {
-      articles.children?.set('README.md', {
-        name: 'README.md',
-        type: 'file',
-        content: `# Articles\n\nI write at ${writingLink.url}`,
-      });
-    }
+    articles.children?.set('README.md', {
+      name: 'README.md',
+      type: 'file',
+      content: `# Articles\n\nI write at ${BLOG_URL}`,
+    });
 
     if (genar.children) {
       genar.children.set('projects', projects);

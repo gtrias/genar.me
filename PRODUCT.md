@@ -34,7 +34,7 @@ Personal, brief, no marketing hook. Status stated honestly ("playable", "first b
 
 1. **The object is the interface.** Everything reachable by typing is also reachable by panel keys and plain HTML.
 2. **Faithful to the mock.** `retrofuturism-1` fixes proportions and positions; keep in sync rather than eyeballing.
-3. **Signpost, don't archive.** Identity, links and projects come from genar-brand; this site does not duplicate them.
+3. **Signpost the identity, host the writing.** Identity, links and projects come from genar-brand; this site does not duplicate them. The writing lives here, at `/blog`: the posts are this site's own content, not a copy of something kept elsewhere.
 4. **Say what to do.** A first-time visitor must learn from the screen that it is interactive.
 
 ## Accessibility & Inclusion

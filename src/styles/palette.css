@@ -1,0 +1,16 @@
+/* Console palette and label face, shared by the terminal home (src/index.css) and the blog (blog/). */
+:root {
+  --page: #1b1b19;
+  --housing-hi: #d3c8b5;
+  --housing: #cbbfab;
+  --housing-lo: #c0b29c;
+  --metal-hi: #6f6457;
+  --metal: #5a5045;
+  --metal-lo: #3a332b;
+  --ink: #2a261f;
+  --amber: #ffb23e;
+  --lamp-green: #43f06c;
+  --power-red: #e0322b;
+  /* DIN-style condensed bold, self-hosted so the labels match the mock on every platform */
+  --label: 'Barlow Semi Condensed', 'DIN Alternate', Bahnschrift, 'Arial Narrow', sans-serif;
+}

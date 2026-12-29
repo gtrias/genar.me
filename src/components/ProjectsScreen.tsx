@@ -1,6 +1,7 @@
 import { For, Show } from 'solid-js';
 import type { BrandProject, BrandProjectKind } from '../brand/projects.js';
 import { projectsOutsideArchive as projects } from '../config/archive';
+import { isOnSite } from '../config/blog';
 import { SHELVES, SHOWCASE, type Shelf } from '../config/showcase';
 import GlassScreen, { GroupTitle } from './GlassScreen';
 
@@ -90,10 +91,16 @@ const ProjectsScreen = () => (
                       {SEPARATOR}
                     </div>
                   </Show>
-                  <a href={project.url} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={project.url}
+                    target={isOnSite(project.url) ? undefined : '_blank'}
+                    rel={isOnSite(project.url) ? undefined : 'noopener noreferrer'}
+                  >
                     <span aria-hidden="true">› </span>
                     {project.name}
-                    <span aria-hidden="true"> ↗</span>
+                    <Show when={!isOnSite(project.url)}>
+                      <span aria-hidden="true"> ↗</span>
+                    </Show>
                   </a>
                   <p>{project.tagline}</p>
                 </li>
