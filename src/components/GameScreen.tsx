@@ -155,7 +155,8 @@ const GameScreen = () => {
                   title={`Open ${game().name} on its own site, in a new tab`}
                   onClick={closeGlassScreen}
                 >
-                  Open {new URL(game().url).host}
+                  Open <span class="game-bar-host">{new URL(game().url).host}</span>
+                  <span class="game-bar-short">game site</span>
                   <span aria-hidden="true"> ↗</span>
                 </a>
               </span>

@@ -1305,9 +1305,13 @@ body {
   cursor: pointer;
 }
 
-/* the way out to the game's own site: the bright one */
+/* the way out to the game's own site: the bright one. Its address, or "game site" on phones */
 .game-bar-site {
   border-color: var(--phosphor-fg);
+}
+
+.game-bar-short {
+  display: none;
 }
 
 .game-bar-button:hover,
@@ -1335,8 +1339,13 @@ body {
   }
 
   .game-bar-title,
-  .game-bar-fullscreen {
+  .game-bar-fullscreen,
+  .game-bar-host {
     display: none;
+  }
+
+  .game-bar-short {
+    display: inline;
   }
 
   .game-bar-actions {
