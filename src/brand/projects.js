@@ -33,6 +33,14 @@ export const projects = [
     "featured": true
   },
   {
+    "id": "slop-city",
+    "name": "Slop City",
+    "kind": "product",
+    "tagline": "Top-down crime-driving game in a city drowned in slop. Steal cars, run jobs, lose the cops.",
+    "url": "https://slop-city.gtrias.workers.dev",
+    "featured": true
+  },
+  {
     "id": "deplayer",
     "name": "deplayer",
     "kind": "product",
