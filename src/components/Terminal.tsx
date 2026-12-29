@@ -5,7 +5,6 @@ import { WebLinksAddon } from '@xterm/addon-web-links';
 import ArchiveScreen from './ArchiveScreen';
 import CRTFrame from './CRTFrame';
 import CRTScene from './CRTScene';
-import GameScreen from './GameScreen';
 import ProjectsScreen from './ProjectsScreen';
 import Shell from '../utils/shell';
 import { KEYPAD_EVENT } from '../config/keypad';
@@ -404,8 +403,7 @@ const TerminalComponent = () => {
   // control brings the console back. Focus follows onto the glass, since the key is left outside it.
   const enterFullscreen = async () => {
     await screenEl?.requestFullscreen();
-    if (glassScreen()?.startsWith('play/')) document.querySelector<HTMLElement>('.crt-game-frame')?.focus();
-    else if (glassScreen()) document.getElementById('glass-screen-title')?.focus();
+    if (glassScreen()) document.getElementById('glass-screen-title')?.focus();
     else terminal?.focus();
   };
 
@@ -477,7 +475,6 @@ const TerminalComponent = () => {
             {/* Lists for visitors who don't use the shell, opened from the panel */}
             <ProjectsScreen />
             <ArchiveScreen />
-            <GameScreen />
           </div>
           {/* Curved screen effect overlay - creates convex CRT glass appearance */}
           <div class="crt-curve" />

@@ -1,3 +1,4 @@
+import frames from 'virtual:game-frames';
 import { projectsOutsideArchive } from './archive';
 import { SHOWCASE } from './showcase';
 
@@ -7,13 +8,14 @@ export interface Game {
   id: string;
   name: string;
   url: string;
-  // Plays inside the glass; false for a site that refuses to be framed (X-Frame-Options, frame-ancestors)
+  // Plays inside the glass: its site lets genar.me frame it, as the build found (vite.config.ts). The
+  // others open in a new tab.
   embed: boolean;
 }
 
 export const GAMES: readonly Game[] = projectsOutsideArchive
   .filter((p) => p.kind === 'product' && SHOWCASE[p.id]?.shelf === 'games')
-  .map((p) => ({ id: p.id, name: p.name, url: p.url, embed: SHOWCASE[p.id]?.embed !== false }));
+  .map((p) => ({ id: p.id, name: p.name, url: p.url, embed: frames[p.id] ?? false }));
 
 export const findGame = (id: string) => GAMES.find((game) => game.id === id);
 
@@ -24,8 +26,3 @@ export const openGameTab = (game: Game) => {
   return tab !== null;
 };
 
-// A phone's glass is too small to play on: there every game opens in a new tab
-const narrow = () => window.matchMedia('(max-width: 639px)').matches;
-
-/** Whether the game plays inside the glass here, rather than in a new tab */
-export const playsInGlass = (game: Game) => game.embed && !narrow();

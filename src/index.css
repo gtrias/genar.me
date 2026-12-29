@@ -1239,40 +1239,113 @@ body {
   white-space: nowrap;
 }
 
-/* A game playing in the glass (GameScreen.tsx): a one-line bar over the game's own picture, which
-   fills the rest of the text area. No scanlines over the game: it brings its own look. */
-.crt-game {
-  background: var(--phosphor-bg);
+
+/* A game playing (GameScreen.tsx): it fills the window once the view has zoomed into the glass, under
+   a one-line bar in the terminal's phosphor. The page stays put underneath, zoomed in. */
+.is-playing,
+.is-playing body {
+  overflow: hidden;
 }
 
-.crt-game-body {
-  position: absolute;
+.game-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
   display: flex;
   flex-direction: column;
+  background: var(--phosphor-bg);
+  color: var(--phosphor-fg);
+  font: 300 14px / 1.3 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  text-shadow: 0 0 0.35em rgba(60, 255, 130, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
 }
 
-.crt-game-header {
-  flex-wrap: nowrap;
-  margin-bottom: 0.5em;
+.game-screen.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.game-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75em 1.25em;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--phosphor-dim);
+}
+
+.game-bar-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: inherit;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
   white-space: nowrap;
 }
 
-.crt-game-header h2 {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.crt-game-actions {
+.game-bar-actions {
   display: flex;
-  align-items: baseline;
-  gap: 1em;
+  gap: 0.6em;
 }
 
-.crt-game-frame {
+.game-bar-button {
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--phosphor-dim);
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  text-shadow: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* the way out to the game's own site: the bright one */
+.game-bar-site {
+  border-color: var(--phosphor-fg);
+}
+
+.game-bar-button:hover,
+.game-bar-button:focus-visible {
+  background: var(--phosphor-fg);
+  color: var(--phosphor-bg);
+  text-shadow: none;
+  outline: none;
+}
+
+.game-frame {
   flex: 1;
   min-height: 0;
   width: 100%;
-  border: 1px solid var(--phosphor-dim);
+  border: 0;
   background: #000;
+}
+
+/* Phones: the bar keeps the two ways out, the title and full screen give way */
+@media (max-width: 639px) {
+  .game-bar {
+    gap: 0.5em;
+    padding: 5px 6px;
+    font-size: 13px;
+  }
+
+  .game-bar-title,
+  .game-bar-fullscreen {
+    display: none;
+  }
+
+  .game-bar-actions {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen {
+    transition: none;
+  }
 }
